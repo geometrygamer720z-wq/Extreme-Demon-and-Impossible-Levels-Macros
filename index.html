@@ -33,6 +33,7 @@
       --accent: #ffffff;
       --secondary: #5865f2;
       --success: #22c55e;
+      --error: #ef4444;
       --radius: 14px;
     }
 
@@ -77,8 +78,8 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      text-decoration: none;
       color: var(--text);
+      user-select: none;
     }
 
     .brand-icon {
@@ -88,6 +89,7 @@
       overflow: hidden;
       border: 1px solid var(--border);
       flex-shrink: 0;
+      cursor: pointer;
     }
 
     .brand-icon img {
@@ -135,10 +137,15 @@
       text-decoration: none;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       background: var(--surface-hover);
       border-color: #32323d;
       transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -147,7 +154,7 @@
       color: #000000;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: #e5e7eb;
       border-color: #e5e7eb;
     }
@@ -158,9 +165,28 @@
       color: #fff;
     }
 
-    .btn-discord:hover {
+    .btn-discord:hover:not(:disabled) {
       background: #4752c4;
       border-color: #4752c4;
+    }
+
+    .admin-menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .admin-menu-btn.visible {
+      display: inline-flex;
     }
 
     .hero {
@@ -301,24 +327,41 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 16px;
-      padding-bottom: 60px;
+      padding-bottom: 96px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
     .card:hover {
       transform: translateY(-2px);
       border-color: #32323d;
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: block;
+    }
+
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      justify-content: space-between;
     }
 
     .card-top {
@@ -403,41 +446,255 @@
       margin: 0 auto 20px;
     }
 
+    .fab-add {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 80;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .fab-add:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: #e5e7eb;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(6px);
       display: none;
       place-items: center;
       padding: 20px;
       z-index: 100;
+      overflow-y: auto;
     }
 
     .modal-backdrop.open {
       display: grid;
     }
 
+    .modal-backdrop.top-layer {
+      z-index: 120;
+    }
+
     .modal {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      max-width: 420px;
+      max-width: 500px;
       width: 100%;
       padding: 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
+    }
+
+    .modal.center {
+      max-width: 420px;
       text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
     }
 
     .modal h3 {
       font-size: 20px;
-      margin-bottom: 10px;
+      font-weight: 700;
     }
 
-    .modal p {
+    .close-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
       font-size: 14px;
-      margin-bottom: 20px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: #ffffff;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: #ffffff;
+      cursor: pointer;
+    }
+
+    .host-note {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .host-note a {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .feedback.ok {
+      color: var(--success);
+    }
+
+    .feedback.err {
+      color: var(--error);
+    }
+
+    .pending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .pending-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .pending-item:hover {
+      border-color: #4b5563;
+      background: var(--surface-hover);
+    }
+
+    .pending-item small {
+      color: var(--muted);
+      display: block;
+    }
+
+    .detail-thumb {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      background: var(--bg);
+    }
+
+    .detail-rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .detail-rows div {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .detail-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
     }
 
     footer {
@@ -455,34 +712,38 @@
       .nav-actions .btn {
         padding: 10px 12px;
       }
+      .form-row,
+      .detail-rows {
+        grid-template-columns: 1fr;
+      }
+      .fab-add {
+        right: 16px;
+        bottom: 16px;
+        padding: 13px 16px;
+      }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="container nav">
-      <a href="#" class="brand">
-        <div class="brand-icon">
+      <div class="brand">
+        <div class="brand-icon" id="logoTrigger" title="ILMW">
           <img src="https://files.catbox.moe/jgwlv2.png" alt="ILMW logo" />
         </div>
         <div class="brand-text">
           <h1>Impossible Macros</h1>
           <span>Geometry Dash Archive</span>
         </div>
-      </a>
+      </div>
       <div class="nav-actions">
-        <button class="btn btn-discord" onclick="openComingSoon('Discord Server')">
+        <button class="btn btn-discord" type="button" onclick="openComingSoon('Discord Server')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
           </svg>
           <span>Discord</span>
         </button>
-        <button class="btn btn-primary" onclick="openComingSoon('Macro Submission System')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-          <span>Upload Macro</span>
-        </button>
+        <button class="admin-menu-btn" id="adminMenuBtn" type="button" aria-label="Admin Options" onclick="openAdminOptionsModal()">&#8942;</button>
       </div>
     </div>
   </header>
@@ -492,7 +753,7 @@
       <div class="badge">Impossible Levels List • Macro Hub</div>
       <h2>Find & Download Impossible Level Macros</h2>
       <p>
-        Browse verified Geometry Dash macros for Impossible Levels. Community uploads and our official Discord server are coming soon.
+        Browse verified Geometry Dash macros for Impossible Levels. Submit a macro using the floating button in the bottom-right corner.
       </p>
     </section>
 
@@ -502,7 +763,7 @@
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.3-4.3"></path>
         </svg>
-        <input type="text" id="searchInput" placeholder="Search by level name, creator, or bot..." />
+        <input type="text" id="searchInput" placeholder="Search by level name, ID, creator, or bot..." />
       </div>
       <div class="filters" id="filterBar">
         <button class="chip active" data-filter="all">All</button>
@@ -531,21 +792,179 @@
 
   <footer>
     <div class="container">
-      Impossible Levels Macros • Submission system & Discord coming soon.
+      Impossible Levels Macros • Official Discord server coming soon.
     </div>
   </footer>
 
-  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+  <!-- Floating Add Button -->
+  <button class="fab-add" type="button" onclick="openSubmitModal()" aria-label="Submit Macro">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+    <span>Submit Macro</span>
+  </button>
+
+  <!-- Macro Submission Modal -->
+  <div class="modal-backdrop" id="submitModalBackdrop" onclick="closeBackdrop(event, 'submitModalBackdrop')">
     <div class="modal">
+      <div class="modal-header">
+        <h3>Submit Macro</h3>
+        <button class="close-btn" type="button" onclick="closeModalById('submitModalBackdrop')" aria-label="Close">&times;</button>
+      </div>
+
+      <form class="form-grid" id="submitMacroForm">
+        <div class="field">
+          <label for="levelName">Level Name</label>
+          <input type="text" id="levelName" name="levelName" required placeholder="e.g. TON 618" />
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="levelId">Level ID</label>
+            <input type="text" id="levelId" name="levelId" required placeholder="e.g. 84729104" />
+          </div>
+          <div class="field">
+            <label for="creatorName">Creator</label>
+            <input type="text" id="creatorName" name="creatorName" required placeholder="e.g. Creator" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="botName">Bot</label>
+            <select id="botName" name="botName" required>
+              <option value="xdBot">xdBot</option>
+              <option value="yBot">yBot</option>
+              <option value="Mega Hack">Mega Hack</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gdVersion">GD Version</label>
+            <input type="text" id="gdVersion" name="gdVersion" required placeholder="e.g. 2.2" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="uploaderName">Uploaded By</label>
+          <input type="text" id="uploaderName" name="uploaderName" required placeholder="Your username" />
+        </div>
+
+        <div class="field">
+          <label for="imageUrl">Image Link</label>
+          <input type="url" id="imageUrl" name="imageUrl" required placeholder="https://files.catbox.moe/example.png" />
+        </div>
+
+        <div class="field">
+          <label for="downloadUrl">Macro Download Link</label>
+          <input type="url" id="downloadUrl" name="downloadUrl" required placeholder="https://www.mediafire.com/file/example" />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="usesCbf" name="usesCbf" />
+          <span>Uses CBF (Click Between Frames)</span>
+        </label>
+
+        <button class="btn btn-primary" type="submit" id="submitMacroBtn">Send to Submitted Macros</button>
+        <div class="feedback" id="submitFeedback"></div>
+      </form>
+
+      <div class="host-note">
+        To host images, use <a href="https://catbox.moe" target="_blank" rel="noopener noreferrer">catbox.moe</a>.
+        To host macro files, use <a href="https://www.mediafire.com" target="_blank" rel="noopener noreferrer">mediafire.com</a>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Password Modal -->
+  <div class="modal-backdrop" id="adminAuthBackdrop" onclick="closeBackdrop(event, 'adminAuthBackdrop')">
+    <div class="modal center">
+      <div class="modal-header">
+        <h3>Admin Access</h3>
+        <button class="close-btn" type="button" onclick="closeModalById('adminAuthBackdrop')" aria-label="Close">&times;</button>
+      </div>
+      <form class="form-grid" id="adminAuthForm">
+        <div class="field">
+          <label for="adminPasswordInput">admin password?</label>
+          <input type="password" id="adminPasswordInput" required autocomplete="off" placeholder="Enter exact password" />
+        </div>
+        <button class="btn btn-primary" type="submit">Unlock Admin</button>
+        <div class="feedback" id="adminAuthFeedback"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Options Modal -->
+  <div class="modal-backdrop" id="adminOptionsBackdrop" onclick="closeBackdrop(event, 'adminOptionsBackdrop')">
+    <div class="modal center">
+      <div class="modal-header">
+        <h3>Admin Options</h3>
+        <button class="close-btn" type="button" onclick="closeModalById('adminOptionsBackdrop')" aria-label="Close">&times;</button>
+      </div>
+      <div class="form-grid">
+        <button class="btn btn-primary" type="button" onclick="openPendingListModal()">Pending Macros</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Macros List Modal -->
+  <div class="modal-backdrop" id="pendingListBackdrop" onclick="closeBackdrop(event, 'pendingListBackdrop')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Pending Macros</h3>
+        <button class="close-btn" type="button" onclick="closeModalById('pendingListBackdrop')" aria-label="Close">&times;</button>
+      </div>
+      <div class="pending-list" id="pendingListContainer">
+        <p class="uploader">Loading pending macros...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Macro Detail Modal -->
+  <div class="modal-backdrop top-layer" id="pendingDetailBackdrop" onclick="closeBackdrop(event, 'pendingDetailBackdrop')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="detailTitle">Macro Details</h3>
+        <button class="close-btn" type="button" onclick="closeModalById('pendingDetailBackdrop')" aria-label="Close">&times;</button>
+      </div>
+      <img class="detail-thumb" id="detailImage" src="" alt="Level preview" />
+      <div class="detail-rows" id="detailRows"></div>
+      <a class="btn" id="detailDownloadLink" href="#" target="_blank" rel="noopener noreferrer" style="width:100%;">Open Macro Link</a>
+      <div class="detail-actions">
+        <button class="btn btn-primary" type="button" onclick="askReviewConfirm('accepted')">&#9989;&#65039;</button>
+        <button class="btn" type="button" style="border-color:var(--error);color:var(--error);" onclick="askReviewConfirm('rejected')">&#10060;</button>
+      </div>
+      <div class="feedback" id="detailFeedback"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Action Modal -->
+  <div class="modal-backdrop top-layer" id="confirmReviewBackdrop" onclick="closeBackdrop(event, 'confirmReviewBackdrop')">
+    <div class="modal center">
+      <h3 id="confirmTitle">Are you sure?</h3>
+      <p id="confirmText" style="color:var(--muted);font-size:14px;margin-top:8px;">Confirm this moderation action.</p>
+      <div class="confirm-actions">
+        <button class="btn" type="button" onclick="closeModalById('confirmReviewBackdrop')">Cancel</button>
+        <button class="btn btn-primary" id="confirmActionBtn" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coming Soon Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeBackdrop(event, 'modalBackdrop')">
+    <div class="modal center">
       <h3 id="modalTitle">Coming Soon</h3>
-      <p id="modalText">This feature is currently in development and will be available soon.</p>
-      <button class="btn btn-primary" onclick="closeModal()">Got it</button>
+      <p id="modalText" style="color:var(--muted);font-size:14px;margin:10px 0 20px;">This feature is currently in development and will be available soon.</p>
+      <button class="btn btn-primary" type="button" onclick="closeModalById('modalBackdrop')">Got it</button>
     </div>
   </div>
 
   <script>
     const FIREBASE_DB_URL = "https://impossible-levels-macros-default-rtdb.firebaseio.com";
-    const MACROS_ENDPOINT = `${FIREBASE_DB_URL}/macros.json`;
+    const SECTIONS = {
+      pending: `${FIREBASE_DB_URL}/pending_macros.json`,
+      published: `${FIREBASE_DB_URL}/macros.json`
+    };
 
     const DISCORD_WEBHOOKS = {
       pending: "https://discord.com/api/webhooks/1583356382009098331/ZgK76pyhr1x1VWhuSUoQ5naXY_UZ_PmgAsRH8cYTfER36GZn0wiVHrxiK78qSnGrgJqM",
@@ -553,59 +972,137 @@
       rejected: "https://discord.com/api/webhooks/1583358861350535328/KkWHGMV1ZNG8Yp5pdJgige7Sc_DTz1Orjhld3WqeijVsOkkevU_-i02kWwls6NIVsThN"
     };
 
+    const ADMIN_PASSWORD_EXACT = "6767XDXD";
+    const ADMIN_STORAGE_KEY = "ilmw_admin_unlocked_v1";
+    const DEFAULT_THUMB = "https://files.catbox.moe/jgwlv2.png";
+
     let allMacros = [];
+    let pendingMacros = [];
+    let selectedPendingMacro = null;
+    let pendingDecisionType = null;
     let currentFilter = "all";
+    let logoClickCount = 0;
+    let logoClickTimer = null;
 
     const macroGrid = document.getElementById("macroGrid");
     const searchInput = document.getElementById("searchInput");
     const countText = document.getElementById("countText");
     const dbDot = document.getElementById("dbDot");
     const dbStatusText = document.getElementById("dbStatusText");
+    const adminMenuBtn = document.getElementById("adminMenuBtn");
 
-    async function sendWebhookNotification(status, macro) {
-      const webhookUrl = DISCORD_WEBHOOKS[status];
-      if (!webhookUrl) return;
+    function isAdmin() {
+      return localStorage.getItem(ADMIN_STORAGE_KEY) === "true";
+    }
 
-      const colors = {
-        pending: 0xf59e0b,
-        accepted: 0x22c55e,
-        rejected: 0xef4444
-      };
+    function syncAdminUI() {
+      adminMenuBtn.classList.toggle("visible", isAdmin());
+    }
 
-      const titles = {
-        pending: "Macro Submitted",
-        accepted: "Macro Accepted",
-        rejected: "Macro Rejected"
-      };
+    function isValidHttpUrl(value) {
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    document.getElementById("logoTrigger").addEventListener("click", () => {
+      logoClickCount += 1;
+      clearTimeout(logoClickTimer);
+
+      if (logoClickCount >= 3) {
+        logoClickCount = 0;
+        if (isAdmin()) {
+          openAdminOptionsModal();
+        } else {
+          document.getElementById("adminPasswordInput").value = "";
+          document.getElementById("adminAuthFeedback").textContent = "";
+          document.getElementById("adminAuthBackdrop").classList.add("open");
+        }
+        return;
+      }
+
+      logoClickTimer = setTimeout(() => {
+        logoClickCount = 0;
+      }, 650);
+    });
+
+    document.getElementById("adminAuthForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inputVal = document.getElementById("adminPasswordInput").value;
+      const feedback = document.getElementById("adminAuthFeedback");
+
+      if (inputVal === ADMIN_PASSWORD_EXACT) {
+        localStorage.setItem(ADMIN_STORAGE_KEY, "true");
+        syncAdminUI();
+        feedback.className = "feedback ok";
+        feedback.textContent = "Admin unlocked.";
+        setTimeout(() => {
+          closeModalById("adminAuthBackdrop");
+          openAdminOptionsModal();
+        }, 500);
+      } else {
+        feedback.className = "feedback err";
+        feedback.textContent = "Invalid admin password.";
+      }
+    });
+
+    async function sendWebhookEmbed(type, macro) {
+      const url = DISCORD_WEBHOOKS[type];
+      if (!url) throw new Error("Missing webhook URL");
+
+      const config = {
+        pending: { title: "\u{1F4E5}Submitted macro", color: 0xf59e0b },
+        accepted: { title: "\u2705\uFE0FAccepted macro", color: 0x22c55e },
+        rejected: { title: "\u274CRejected macro", color: 0xef4444 }
+      }[type];
 
       const payload = {
         embeds: [
           {
-            title: titles[status] || "Macro Update",
-            color: colors[status] ?? 0xffffff,
+            title: config.title,
+            color: config.color,
             fields: [
-              { name: "Level", value: macro.name || "Untitled Level", inline: true },
-              { name: "Creator", value: macro.creator || "Unknown Creator", inline: true },
-              { name: "Bot", value: macro.bot || "Macro", inline: true },
-              { name: "FPS", value: macro.fps || "N/A", inline: true },
-              { name: "Version", value: `GD ${macro.version || "2.2"}`, inline: true },
-              { name: "Uploader", value: macro.uploader || "Anonymous", inline: true }
+              { name: "Level Name", value: macro.name, inline: true },
+              { name: "Level ID", value: String(macro.levelId), inline: true },
+              { name: "Creator", value: macro.creator, inline: true },
+              { name: "Uploaded By", value: macro.uploader, inline: true },
+              { name: "Bot", value: macro.bot, inline: true },
+              { name: "GD Version", value: String(macro.version), inline: true },
+              { name: "CBF", value: macro.cbf ? "Yes" : "No", inline: true },
+              { name: "Download Link", value: macro.url, inline: false }
             ],
+            image: { url: macro.imageUrl },
             timestamp: new Date().toISOString()
           }
         ]
       };
 
-      await fetch(webhookUrl, {
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+
+      if (!res.ok) {
+        throw new Error(`Webhook failed: ${res.status}`);
+      }
     }
 
     async function loadMacros() {
       try {
-        const res = await fetch(MACROS_ENDPOINT);
+        const res = await fetch(SECTIONS.published);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
@@ -618,27 +1115,28 @@
           allMacros = Object.entries(data).map(([id, value]) => ({
             id,
             name: value.name || "Untitled Level",
+            levelId: value.levelId || "N/A",
             creator: value.creator || "Unknown Creator",
             bot: value.bot || "Macro",
-            fps: value.fps ? `${value.fps} FPS` : "N/A",
             version: value.version || "2.2",
             cbf: Boolean(value.cbf),
             uploader: value.uploader || "Anonymous",
-            url: value.url || "",
+            imageUrl: isValidHttpUrl(value.imageUrl) ? value.imageUrl : DEFAULT_THUMB,
+            url: isValidHttpUrl(value.url) ? value.url : "",
             createdAt: value.createdAt || 0
           })).sort((a, b) => b.createdAt - a.createdAt);
         }
 
         renderMacros();
       } catch (err) {
-        console.error("Failed to fetch macros:", err);
+        console.error(err);
         dbStatusText.textContent = "Offline";
         countText.textContent = "0 macros";
         macroGrid.innerHTML = `
           <div class="state-box">
             <h3>Could not load macros</h3>
             <p>Check your connection or try refreshing the page.</p>
-            <button class="btn" onclick="loadMacros()">Retry</button>
+            <button class="btn" type="button" onclick="loadMacros()">Retry</button>
           </div>
         `;
       }
@@ -650,6 +1148,7 @@
       const filtered = allMacros.filter((m) => {
         const matchesQuery =
           m.name.toLowerCase().includes(query) ||
+          String(m.levelId).toLowerCase().includes(query) ||
           m.creator.toLowerCase().includes(query) ||
           m.bot.toLowerCase().includes(query) ||
           m.uploader.toLowerCase().includes(query);
@@ -670,8 +1169,8 @@
         macroGrid.innerHTML = `
           <div class="state-box">
             <h3>No macros uploaded yet</h3>
-            <p>Once the upload system and Discord server launch, community macros will appear here.</p>
-            <button class="btn btn-primary" onclick="openComingSoon('Macro Submission System')">Upload System Coming Soon</button>
+            <p>Click the floating button in the bottom-right corner to submit a macro.</p>
+            <button class="btn btn-primary" type="button" onclick="openSubmitModal()">Submit Macro</button>
           </div>
         `;
         return;
@@ -689,39 +1188,259 @@
 
       macroGrid.innerHTML = filtered.map((m) => `
         <article class="card">
-          <div>
-            <div class="card-top">
-              <div>
-                <h3>${escapeHtml(m.name)}</h3>
-                <div class="creator">by ${escapeHtml(m.creator)}</div>
+          <img class="card-thumb" src="${escapeHtml(m.imageUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.src='${DEFAULT_THUMB}'" />
+          <div class="card-body">
+            <div>
+              <div class="card-top">
+                <div>
+                  <h3>${escapeHtml(m.name)}</h3>
+                  <div class="creator">by ${escapeHtml(m.creator)}</div>
+                </div>
+                <span class="format-tag">${escapeHtml(m.bot)}</span>
               </div>
-              <span class="format-tag">${escapeHtml(m.bot)}</span>
+              <div class="meta" style="margin-top: 14px;">
+                <span>ID: ${escapeHtml(m.levelId)}</span>
+                <span>GD ${escapeHtml(m.version)}</span>
+                ${m.cbf ? `<span style="color:#ffffff;border-color:#4b5563;">CBF</span>` : ""}
+              </div>
             </div>
-            <div class="meta" style="margin-top: 14px;">
-              <span>${escapeHtml(m.fps)}</span>
-              <span>GD ${escapeHtml(m.version)}</span>
-              ${m.cbf ? `<span style="color:#ffffff;border-color:#4b5563;">CBF</span>` : ""}
+            <div class="card-footer">
+              <span class="uploader">Uploaded by ${escapeHtml(m.uploader)}</span>
+              ${
+                m.url
+                  ? `<a class="btn btn-primary" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer" style="padding:7px 14px;font-size:13px;">Download</a>`
+                  : `<button class="btn" disabled style="padding:7px 14px;font-size:13px;cursor:not-allowed;">No Link</button>`
+              }
             </div>
-          </div>
-          <div class="card-footer">
-            <span class="uploader">Uploaded by ${escapeHtml(m.uploader)}</span>
-            ${
-              m.url
-                ? `<a class="btn btn-primary" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer" style="padding:7px 14px;font-size:13px;">Download</a>`
-                : `<button class="btn" disabled style="padding:7px 14px;font-size:13px;opacity:0.5;cursor:not-allowed;">No Link</button>`
-            }
           </div>
         </article>
       `).join("");
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    document.getElementById("submitMacroForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById("submitFeedback");
+      const btn = document.getElementById("submitMacroBtn");
+      feedback.className = "feedback";
+      feedback.textContent = "";
+
+      const imageUrl = document.getElementById("imageUrl").value.trim();
+      const downloadUrl = document.getElementById("downloadUrl").value.trim();
+
+      if (!isValidHttpUrl(imageUrl) || !isValidHttpUrl(downloadUrl)) {
+        feedback.className = "feedback err";
+        feedback.textContent = "Please enter valid http/https links for image and download.";
+        return;
+      }
+
+      const macro = {
+        name: document.getElementById("levelName").value.trim(),
+        levelId: document.getElementById("levelId").value.trim(),
+        creator: document.getElementById("creatorName").value.trim(),
+        bot: document.getElementById("botName").value.trim(),
+        version: document.getElementById("gdVersion").value.trim(),
+        uploader: document.getElementById("uploaderName").value.trim(),
+        imageUrl,
+        url: downloadUrl,
+        cbf: document.getElementById("usesCbf").checked,
+        createdAt: Date.now()
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      try {
+        await sendWebhookEmbed("pending", macro);
+
+        const saveRes = await fetch(SECTIONS.pending, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(macro)
+        });
+        if (!saveRes.ok) throw new Error("Failed to save in pending section");
+
+        feedback.className = "feedback ok";
+        feedback.textContent = "Macro submitted to pending review.";
+        e.target.reset();
+        setTimeout(() => {
+          closeModalById("submitModalBackdrop");
+          feedback.textContent = "";
+        }, 1100);
+      } catch (err) {
+        console.error(err);
+        feedback.className = "feedback err";
+        feedback.textContent = "Failed to submit macro. Try again.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send to Submitted Macros";
+      }
+    });
+
+    function openAdminOptionsModal() {
+      if (!isAdmin()) return;
+      document.getElementById("adminOptionsBackdrop").classList.add("open");
+    }
+
+    async function openPendingListModal() {
+      if (!isAdmin()) return;
+      closeModalById("adminOptionsBackdrop");
+      const container = document.getElementById("pendingListContainer");
+      container.innerHTML = `<p class="uploader">Loading pending macros...</p>`;
+      document.getElementById("pendingListBackdrop").classList.add("open");
+
+      try {
+        const res = await fetch(SECTIONS.pending);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (!data || typeof data !== "object") {
+          pendingMacros = [];
+          container.innerHTML = `<p class="uploader">No pending macros.</p>`;
+          return;
+        }
+
+        pendingMacros = Object.entries(data).map(([id, value]) => ({
+          id,
+          name: value.name || "Untitled Level",
+          levelId: value.levelId || "N/A",
+          creator: value.creator || "Unknown Creator",
+          bot: value.bot || "Macro",
+          version: value.version || "2.2",
+          cbf: Boolean(value.cbf),
+          uploader: value.uploader || "Anonymous",
+          imageUrl: isValidHttpUrl(value.imageUrl) ? value.imageUrl : DEFAULT_THUMB,
+          url: isValidHttpUrl(value.url) ? value.url : "",
+          createdAt: value.createdAt || 0
+        })).sort((a, b) => b.createdAt - a.createdAt);
+
+        container.innerHTML = pendingMacros.map((m) => `
+          <button class="pending-item" type="button" onclick="openPendingDetail('${escapeHtml(m.id)}')">
+            <div>
+              <strong>${escapeHtml(m.name)}</strong>
+              <small>ID: ${escapeHtml(m.levelId)} • ${escapeHtml(m.bot)} • by ${escapeHtml(m.uploader)}</small>
+            </div>
+            <span>View</span>
+          </button>
+        `).join("");
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `<p class="feedback err">Could not load pending macros.</p>`;
+      }
+    }
+
+    function openPendingDetail(id) {
+      const macro = pendingMacros.find((m) => m.id === id);
+      if (!macro) return;
+      selectedPendingMacro = macro;
+
+      document.getElementById("detailTitle").textContent = macro.name;
+      const img = document.getElementById("detailImage");
+      img.src = macro.imageUrl;
+      img.onerror = () => { img.src = DEFAULT_THUMB; };
+
+      document.getElementById("detailRows").innerHTML = `
+        <div><strong>ID:</strong> ${escapeHtml(macro.levelId)}</div>
+        <div><strong>Creator:</strong> ${escapeHtml(macro.creator)}</div>
+        <div><strong>Bot:</strong> ${escapeHtml(macro.bot)}</div>
+        <div><strong>GD Version:</strong> ${escapeHtml(macro.version)}</div>
+        <div><strong>Uploaded By:</strong> ${escapeHtml(macro.uploader)}</div>
+        <div><strong>CBF:</strong> ${macro.cbf ? "Yes" : "No"}</div>
+      `;
+
+      const dl = document.getElementById("detailDownloadLink");
+      dl.href = macro.url || "#";
+      document.getElementById("detailFeedback").textContent = "";
+      document.getElementById("pendingDetailBackdrop").classList.add("open");
+    }
+
+    function askReviewConfirm(type) {
+      if (!selectedPendingMacro) return;
+      pendingDecisionType = type;
+      const label = type === "accepted" ? "accept and publish" : "reject";
+      document.getElementById("confirmTitle").textContent = "Confirm Action";
+      document.getElementById("confirmText").textContent =
+        `Are you sure you want to ${label} "${selectedPendingMacro.name}"?`;
+
+      const confirmBtn = document.getElementById("confirmActionBtn");
+      confirmBtn.onclick = executeReviewDecision;
+      document.getElementById("confirmReviewBackdrop").classList.add("open");
+    }
+
+    async function executeReviewDecision() {
+      if (!selectedPendingMacro || !pendingDecisionType) return;
+      const macro = selectedPendingMacro;
+      const type = pendingDecisionType;
+      const confirmBtn = document.getElementById("confirmActionBtn");
+      const feedback = document.getElementById("detailFeedback");
+
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Processing...";
+
+      try {
+        await sendWebhookEmbed(type, macro);
+
+        if (type === "accepted") {
+          const publishRes = await fetch(SECTIONS.published, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: macro.name,
+              levelId: macro.levelId,
+              creator: macro.creator,
+              bot: macro.bot,
+              version: macro.version,
+              uploader: macro.uploader,
+              imageUrl: macro.imageUrl,
+              url: macro.url,
+              cbf: macro.cbf,
+              createdAt: Date.now()
+            })
+          });
+          if (!publishRes.ok) throw new Error("Failed to publish macro");
+        }
+
+        const deleteRes = await fetch(`${FIREBASE_DB_URL}/pending_macros/${encodeURIComponent(macro.id)}.json`, {
+          method: "DELETE"
+        });
+        if (!deleteRes.ok) throw new Error("Failed to remove pending macro");
+
+        closeModalById("confirmReviewBackdrop");
+        closeModalById("pendingDetailBackdrop");
+        await openPendingListModal();
+        if (type === "accepted") {
+          await loadMacros();
+        }
+      } catch (err) {
+        console.error(err);
+        feedback.className = "feedback err";
+        feedback.textContent = "Action failed. Try again.";
+        closeModalById("confirmReviewBackdrop");
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = "Confirm";
+      }
+    }
+
+    function openSubmitModal() {
+      document.getElementById("submitFeedback").textContent = "";
+      document.getElementById("submitModalBackdrop").classList.add("open");
+    }
+
+    function openComingSoon(featureName) {
+      document.getElementById("modalTitle").textContent = `${featureName} — Coming Soon`;
+      document.getElementById("modalText").textContent =
+        `Our ${featureName.toLowerCase()} is not ready yet. Stay tuned for updates!`;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModalById(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeBackdrop(event, id) {
+      if (event && event.target.id === id) {
+        closeModalById(id);
+      }
     }
 
     document.getElementById("filterBar").addEventListener("click", (e) => {
@@ -735,18 +1454,7 @@
 
     searchInput.addEventListener("input", renderMacros);
 
-    function openComingSoon(featureName) {
-      document.getElementById("modalTitle").textContent = `${featureName} — Coming Soon`;
-      document.getElementById("modalText").textContent =
-        `Our ${featureName.toLowerCase()} is not ready yet. Stay tuned for updates!`;
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-
-    function closeModal(event) {
-      if (event && event.target !== document.getElementById("modalBackdrop")) return;
-      document.getElementById("modalBackdrop").classList.remove("open");
-    }
-
+    syncAdminUI();
     loadMacros();
   </script>
 </body>
