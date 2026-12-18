@@ -1351,17 +1351,33 @@
         body: JSON.stringify(payload)
       });
 
-      if (!res.ok) {
-        if (cleanImageUrl !== DEFAULT_THUMB) {
-          const fallbackRes = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(buildWebhookPayload(type, macro, DEFAULT_THUMB))
-          });
-          if (fallbackRes.ok) return;
-        }
-        throw new Error(`Webhook failed: ${res.status}`);
+      if (res.ok) {
+        return { imageDropped: false };
       }
+
+      const errorText = await res.text().catch(() => "");
+      console.warn("Discord webhook rejected image embed:", res.status, errorText);
+
+      const payloadWithoutImage = {
+        embeds: [
+          {
+            ...payload.embeds[0],
+            image: undefined
+          }
+        ]
+      };
+
+      const fallbackRes = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payloadWithoutImage)
+      });
+
+      if (fallbackRes.ok) {
+        return { imageDropped: true };
+      }
+
+      throw new Error(`Webhook failed: ${res.status} ${errorText}`);
     }
 
     async function loadMacros() {
@@ -1535,7 +1551,7 @@
       btn.textContent = "Submitting...";
 
       try {
-        await sendWebhookEmbed("pending", macro);
+        const webhookResult = await sendWebhookEmbed("pending", macro);
 
         await fetchWithFallback("/pending_macros.json", {
           method: "POST",
@@ -1544,12 +1560,14 @@
         });
 
         feedback.className = "feedback ok";
-        feedback.textContent = "Macro submitted to pending review.";
+        feedback.textContent = webhookResult?.imageDropped
+          ? "Macro submitted, but Discord rejected the image URL."
+          : "Macro submitted to pending review.";
         e.target.reset();
         setTimeout(() => {
           closeModalById("submitModalBackdrop");
           feedback.textContent = "";
-        }, 1100);
+        }, 1500);
       } catch (err) {
         console.error(err);
         feedback.className = "feedback err";
