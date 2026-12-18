@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Impossible Levels Macros</title>
-  <meta name="description" content="Download and explore Geometry Dash macros for Impossible Levels." />
+  <title>Extreme Demons & Impossible Levels Macros</title>
+  <meta name="description" content="Download and explore Geometry Dash macros for Extreme Demons & Impossible Levels." />
 
   <!-- Open Graph / Discord / Social Media Embed -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Impossible Levels Macros" />
-  <meta property="og:description" content="Download and explore Geometry Dash macros for Impossible Levels." />
+  <meta property="og:title" content="Extreme Demons & Impossible Levels Macros" />
+  <meta property="og:description" content="Download and explore Geometry Dash macros for Extreme Demons & Impossible Levels." />
   <meta property="og:image" content="https://ezfiles.net/api/share/7b8ec4b7354e5c7710f1a273d1c26fe9/stream" />
   <meta name="theme-color" content="#000000" />
 
   <!-- Twitter / Large Image Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Impossible Levels Macros" />
-  <meta name="twitter:description" content="Download and explore Geometry Dash macros for Impossible Levels." />
+  <meta name="twitter:title" content="Extreme Demons & Impossible Levels Macros" />
+  <meta name="twitter:description" content="Download and explore Geometry Dash macros for Extreme Demons & Impossible Levels." />
   <meta name="twitter:image" content="https://ezfiles.net/api/share/7b8ec4b7354e5c7710f1a273d1c26fe9/stream" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -728,11 +728,11 @@
   <header>
     <div class="container nav">
       <div class="brand">
-        <div class="brand-icon" id="logoTrigger" title="ILMW">
-          <img src="https://files.catbox.moe/v4r7t9.png" alt="ILMW logo" />
+        <div class="brand-icon" id="logoTrigger" title="EDILMW">
+          <img src="https://files.catbox.moe/v4r7t9.png" alt="EDILMW logo" />
         </div>
         <div class="brand-text">
-          <h1>Impossible Macros</h1>
+          <h1>Extreme Demons & Impossible Levels Macros</h1>
           <span>Geometry Dash Archive</span>
         </div>
       </div>
@@ -750,10 +750,10 @@
 
   <main class="container">
     <section class="hero">
-      <div class="badge">Impossible Levels List • Macro Hub</div>
-      <h2>Find & Download Impossible Level Macros</h2>
+      <div class="badge">Extreme Demons & Impossible Levels List • Macro Hub</div>
+      <h2>Find & Download Extreme Demons & Impossible Levels Macros</h2>
       <p>
-        Browse verified Geometry Dash macros for Impossible Levels. Submit a macro using the floating button in the bottom-right corner.
+        Browse verified Geometry Dash macros for Extreme Demons & Impossible Levels. Submit a macro using the floating button in the bottom-right corner.
       </p>
     </section>
 
@@ -793,7 +793,7 @@
 
   <footer>
     <div class="container">
-      Impossible Levels Macros • Official Discord server coming soon.
+      Extreme Demons & Impossible Levels Macros • Official Discord server coming soon.
     </div>
   </footer>
 
@@ -961,11 +961,10 @@
   </div>
 
   <script>
-    const FIREBASE_DB_URL = "https://impossible-levels-macros-default-rtdb.firebaseio.com";
-    const SECTIONS = {
-      pending: `${FIREBASE_DB_URL}/pending_macros.json`,
-      published: `${FIREBASE_DB_URL}/macros.json`
-    };
+    const FIREBASE_DB_URLS = [
+      "https://impossible-levels-macros-default-rtdb.firebaseio.com",
+      "https://ilmw-extras-default-rtdb.firebaseio.com"
+    ];
 
     const DISCORD_WEBHOOKS = {
       pending: "https://discord.com/api/webhooks/1583356382009098331/ZgK76pyhr1x1VWhuSUoQ5naXY_UZ_PmgAsRH8cYTfER36GZn0wiVHrxiK78qSnGrgJqM",
@@ -987,7 +986,7 @@
     };
 
     const ADMIN_PASSWORD_EXACT = "6767XDXD";
-    const ADMIN_STORAGE_KEY = "ilmw_admin_unlocked_v1";
+    const ADMIN_STORAGE_KEY = "edilmw_admin_unlocked_v1";
     const DEFAULT_THUMB = "https://ezfiles.net/api/share/7b8ec4b7354e5c7710f1a273d1c26fe9/stream";
 
     let allMacros = [];
@@ -1013,12 +1012,15 @@
       adminMenuBtn.classList.toggle("visible", isAdmin());
     }
 
-    function isValidHttpUrl(value) {
+    function normalizeHttpUrl(value) {
+      const trimmed = String(value || "").trim();
+      if (!trimmed) return "";
+      const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
       try {
-        const parsed = new URL(value);
-        return parsed.protocol === "https:" || parsed.protocol === "http:";
+        const parsed = new URL(withScheme);
+        return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.toString() : "";
       } catch {
-        return false;
+        return "";
       }
     }
 
@@ -1043,6 +1045,48 @@
       const emoji = FORMAT_EMOJIS[key] || "";
       const ext = `(.${key || "macro"})`;
       return emoji ? `${emoji} ${ext}` : ext;
+    }
+
+    async function fetchWithFallback(path, options = {}) {
+      let lastError = null;
+      for (let i = 0; i < FIREBASE_DB_URLS.length; i += 1) {
+        const baseUrl = FIREBASE_DB_URLS[i];
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7000);
+        try {
+          const res = await fetch(`${baseUrl}${path}`, {
+            ...options,
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status} on ${baseUrl}`);
+          }
+          return { res, baseUrl, isBackup: i > 0 };
+        } catch (err) {
+          clearTimeout(timeoutId);
+          lastError = err;
+        }
+      }
+      throw lastError || new Error("All Firebase databases failed");
+    }
+
+    function mapFirebaseEntries(data, sourceBaseUrl) {
+      if (!data || typeof data !== "object") return [];
+      return Object.entries(data).map(([id, value]) => ({
+        id,
+        dbBaseUrl: sourceBaseUrl,
+        name: value.name || "Untitled Level",
+        levelId: value.levelId || "N/A",
+        creator: value.creator || "Unknown Creator",
+        bot: value.bot || "Macro",
+        version: value.version || "2.2",
+        cbf: Boolean(value.cbf),
+        uploader: value.uploader || "Anonymous",
+        imageUrl: normalizeHttpUrl(value.imageUrl) || DEFAULT_THUMB,
+        url: normalizeHttpUrl(value.url) || "",
+        createdAt: value.createdAt || 0
+      }));
     }
 
     document.getElementById("logoTrigger").addEventListener("click", () => {
@@ -1086,20 +1130,17 @@
       }
     });
 
-    async function sendWebhookEmbed(type, macro) {
-      const url = DISCORD_WEBHOOKS[type];
-      if (!url) throw new Error("Missing webhook URL");
-
+    function buildWebhookPayload(type, macro, imageUrlOverride) {
       const config = {
         pending: { title: "\u{1F4E5}Submitted macro", color: 0xf59e0b },
         accepted: { title: `${STATUS_EMOJIS.accepted} accepted macro`, color: 0x22c55e },
         rejected: { title: `${STATUS_EMOJIS.rejected} rejected macro`, color: 0xef4444 }
       }[type];
 
-      const embedImageUrl = isValidHttpUrl(macro.imageUrl) ? macro.imageUrl : DEFAULT_THUMB;
+      const embedImageUrl = normalizeHttpUrl(imageUrlOverride || macro.imageUrl) || DEFAULT_THUMB;
       const macroLine = formatMacroLine(macro.bot);
 
-      const payload = {
+      return {
         embeds: [
           {
             title: config.title,
@@ -1115,6 +1156,14 @@
           }
         ]
       };
+    }
+
+    async function sendWebhookEmbed(type, macro) {
+      const url = DISCORD_WEBHOOKS[type];
+      if (!url) throw new Error("Missing webhook URL");
+
+      const cleanImageUrl = normalizeHttpUrl(macro.imageUrl) || DEFAULT_THUMB;
+      const payload = buildWebhookPayload(type, macro, cleanImageUrl);
 
       const res = await fetch(url, {
         method: "POST",
@@ -1123,36 +1172,57 @@
       });
 
       if (!res.ok) {
+        if (cleanImageUrl !== DEFAULT_THUMB) {
+          const fallbackRes = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(buildWebhookPayload(type, macro, DEFAULT_THUMB))
+          });
+          if (fallbackRes.ok) return;
+        }
         throw new Error(`Webhook failed: ${res.status}`);
       }
     }
 
     async function loadMacros() {
       try {
-        const res = await fetch(SECTIONS.published);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const results = await Promise.allSettled(
+          FIREBASE_DB_URLS.map(async (baseUrl) => {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 7000);
+            try {
+              const res = await fetch(`${baseUrl}/macros.json`, { signal: controller.signal });
+              clearTimeout(timeoutId);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const data = await res.json();
+              return { entries: mapFirebaseEntries(data, baseUrl), baseUrl };
+            } catch (err) {
+              clearTimeout(timeoutId);
+              throw err;
+            }
+          })
+        );
+
+        const fulfilled = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+        if (fulfilled.length === 0) {
+          throw new Error("All Firebase databases unreachable");
+        }
+
+        const mergedByKey = new Map();
+        fulfilled.forEach(({ entries }) => {
+          entries.forEach((m) => {
+            const dedupeKey = `${m.levelId}::${m.name}::${m.bot}::${m.url}`;
+            if (!mergedByKey.has(dedupeKey)) {
+              mergedByKey.set(dedupeKey, m);
+            }
+          });
+        });
+
+        allMacros = Array.from(mergedByKey.values()).sort((a, b) => b.createdAt - a.createdAt);
 
         dbDot.classList.add("online");
-        dbStatusText.textContent = "Online";
-
-        if (!data || typeof data !== "object") {
-          allMacros = [];
-        } else {
-          allMacros = Object.entries(data).map(([id, value]) => ({
-            id,
-            name: value.name || "Untitled Level",
-            levelId: value.levelId || "N/A",
-            creator: value.creator || "Unknown Creator",
-            bot: value.bot || "Macro",
-            version: value.version || "2.2",
-            cbf: Boolean(value.cbf),
-            uploader: value.uploader || "Anonymous",
-            imageUrl: isValidHttpUrl(value.imageUrl) ? value.imageUrl : DEFAULT_THUMB,
-            url: isValidHttpUrl(value.url) ? value.url : "",
-            createdAt: value.createdAt || 0
-          })).sort((a, b) => b.createdAt - a.createdAt);
-        }
+        const primaryOk = fulfilled.some((f) => f.baseUrl === FIREBASE_DB_URLS[0]);
+        dbStatusText.textContent = primaryOk ? "Online" : "Backup Online";
 
         renderMacros();
       } catch (err) {
@@ -1251,10 +1321,10 @@
       feedback.className = "feedback";
       feedback.textContent = "";
 
-      const imageUrl = document.getElementById("imageUrl").value.trim();
-      const downloadUrl = document.getElementById("downloadUrl").value.trim();
+      const imageUrl = normalizeHttpUrl(document.getElementById("imageUrl").value);
+      const downloadUrl = normalizeHttpUrl(document.getElementById("downloadUrl").value);
 
-      if (!isValidHttpUrl(imageUrl) || !isValidHttpUrl(downloadUrl)) {
+      if (!imageUrl || !downloadUrl) {
         feedback.className = "feedback err";
         feedback.textContent = "Please enter valid http/https links for image and download.";
         return;
@@ -1279,12 +1349,11 @@
       try {
         await sendWebhookEmbed("pending", macro);
 
-        const saveRes = await fetch(SECTIONS.pending, {
+        await fetchWithFallback("/pending_macros.json", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(macro)
         });
-        if (!saveRes.ok) throw new Error("Failed to save in pending section");
 
         feedback.className = "feedback ok";
         feedback.textContent = "Macro submitted to pending review.";
@@ -1316,32 +1385,33 @@
       document.getElementById("pendingListBackdrop").classList.add("open");
 
       try {
-        const res = await fetch(SECTIONS.pending);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const results = await Promise.allSettled(
+          FIREBASE_DB_URLS.map(async (baseUrl) => {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 7000);
+            try {
+              const res = await fetch(`${baseUrl}/pending_macros.json`, { signal: controller.signal });
+              clearTimeout(timeoutId);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const data = await res.json();
+              return mapFirebaseEntries(data, baseUrl);
+            } catch (err) {
+              clearTimeout(timeoutId);
+              throw err;
+            }
+          })
+        );
 
-        if (!data || typeof data !== "object") {
-          pendingMacros = [];
+        const fulfilled = results.filter((r) => r.status === "fulfilled").flatMap((r) => r.value);
+        pendingMacros = fulfilled.sort((a, b) => b.createdAt - a.createdAt);
+
+        if (pendingMacros.length === 0) {
           container.innerHTML = `<p class="uploader">No pending macros.</p>`;
           return;
         }
 
-        pendingMacros = Object.entries(data).map(([id, value]) => ({
-          id,
-          name: value.name || "Untitled Level",
-          levelId: value.levelId || "N/A",
-          creator: value.creator || "Unknown Creator",
-          bot: value.bot || "Macro",
-          version: value.version || "2.2",
-          cbf: Boolean(value.cbf),
-          uploader: value.uploader || "Anonymous",
-          imageUrl: isValidHttpUrl(value.imageUrl) ? value.imageUrl : DEFAULT_THUMB,
-          url: isValidHttpUrl(value.url) ? value.url : "",
-          createdAt: value.createdAt || 0
-        })).sort((a, b) => b.createdAt - a.createdAt);
-
         container.innerHTML = pendingMacros.map((m) => `
-          <button class="pending-item" type="button" onclick="openPendingDetail('${escapeHtml(m.id)}')">
+          <button class="pending-item" type="button" onclick="openPendingDetail('${escapeHtml(m.dbBaseUrl)}::${escapeHtml(m.id)}')">
             <div>
               <strong>${escapeHtml(m.name)}</strong>
               <small>ID: ${escapeHtml(m.levelId)} • ${escapeHtml(m.bot)} • by ${escapeHtml(m.uploader)}</small>
@@ -1355,8 +1425,8 @@
       }
     }
 
-    function openPendingDetail(id) {
-      const macro = pendingMacros.find((m) => m.id === id);
+    function openPendingDetail(compositeKey) {
+      const macro = pendingMacros.find((m) => `${m.dbBaseUrl}::${m.id}` === compositeKey);
       if (!macro) return;
       selectedPendingMacro = macro;
 
@@ -1407,7 +1477,7 @@
         await sendWebhookEmbed(type, macro);
 
         if (type === "accepted") {
-          const publishRes = await fetch(SECTIONS.published, {
+          await fetchWithFallback("/macros.json", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -1423,13 +1493,18 @@
               createdAt: Date.now()
             })
           });
-          if (!publishRes.ok) throw new Error("Failed to publish macro");
         }
 
-        const deleteRes = await fetch(`${FIREBASE_DB_URL}/pending_macros/${encodeURIComponent(macro.id)}.json`, {
-          method: "DELETE"
-        });
-        if (!deleteRes.ok) throw new Error("Failed to remove pending macro");
+        const deleteTargetUrl = macro.dbBaseUrl || FIREBASE_DB_URLS[0];
+        const deleteRes = await fetch(
+          `${deleteTargetUrl}/pending_macros/${encodeURIComponent(macro.id)}.json`,
+          { method: "DELETE" }
+        );
+        if (!deleteRes.ok) {
+          await fetchWithFallback(`/pending_macros/${encodeURIComponent(macro.id)}.json`, {
+            method: "DELETE"
+          });
+        }
 
         closeModalById("confirmReviewBackdrop");
         closeModalById("pendingDetailBackdrop");
