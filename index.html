@@ -10,14 +10,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Impossible Levels Macros" />
   <meta property="og:description" content="Download and explore Geometry Dash macros for Impossible Levels." />
-  <meta property="og:image" content="https://files.catbox.moe/jgwlv2.png" />
+  <meta property="og:image" content="https://ezfiles.net/api/share/79f6983f278b96143adc1c8e3317ae8a/stream" />
   <meta name="theme-color" content="#000000" />
 
   <!-- Twitter / Large Image Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Impossible Levels Macros" />
   <meta name="twitter:description" content="Download and explore Geometry Dash macros for Impossible Levels." />
-  <meta name="twitter:image" content="https://files.catbox.moe/jgwlv2.png" />
+  <meta name="twitter:image" content="https://ezfiles.net/api/share/79f6983f278b96143adc1c8e3317ae8a/stream" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -974,7 +974,7 @@
 
     const ADMIN_PASSWORD_EXACT = "6767XDXD";
     const ADMIN_STORAGE_KEY = "ilmw_admin_unlocked_v1";
-    const DEFAULT_THUMB = "https://files.catbox.moe/jgwlv2.png";
+    const DEFAULT_THUMB = "https://ezfiles.net/api/share/79f6983f278b96143adc1c8e3317ae8a/stream";
 
     let allMacros = [];
     let pendingMacros = [];
@@ -1068,6 +1068,8 @@
         rejected: { title: "\u274CRejected macro", color: 0xef4444 }
       }[type];
 
+      const embedImageUrl = isValidHttpUrl(macro.imageUrl) ? macro.imageUrl : DEFAULT_THUMB;
+
       const payload = {
         embeds: [
           {
@@ -1083,7 +1085,7 @@
               { name: "CBF", value: macro.cbf ? "Yes" : "No", inline: true },
               { name: "Download Link", value: macro.url, inline: false }
             ],
-            image: { url: macro.imageUrl },
+            image: { url: embedImageUrl },
             timestamp: new Date().toISOString()
           }
         ]
