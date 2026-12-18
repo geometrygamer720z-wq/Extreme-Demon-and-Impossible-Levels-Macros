@@ -1069,6 +1069,7 @@
     };
 
     const STATUS_EMOJIS = {
+      pending: "<:submitted:1583539488704045087>",
       accepted: "<:accepted:1583509384158253087>",
       rejected: "<:rejected:1583509476713963541>"
     };
@@ -1311,7 +1312,7 @@
 
     function buildWebhookPayload(type, macro, imageUrlOverride) {
       const config = {
-        pending: { title: "\u{1F4E5}Submitted macro", color: 0xf59e0b },
+        pending: { title: `${STATUS_EMOJIS.pending} Submitted macro`, color: 0xf59e0b },
         accepted: { title: `${STATUS_EMOJIS.accepted} accepted macro`, color: 0x22c55e },
         rejected: { title: `${STATUS_EMOJIS.rejected} rejected macro`, color: 0xef4444 }
       }[type];
