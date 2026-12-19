@@ -34,6 +34,7 @@
       --secondary: #5865f2;
       --success: #22c55e;
       --error: #ef4444;
+      --warn: #f59e0b;
       --radius: 14px;
     }
 
@@ -302,10 +303,18 @@
       align-items: center;
     }
 
+    .sort-group,
     .filters {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
     }
 
     .chip {
@@ -384,6 +393,11 @@
       box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
     }
 
+    .dot.warn {
+      background: var(--warn);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -400,6 +414,7 @@
       flex-direction: column;
       justify-content: space-between;
       transition: transform 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
     }
 
     .card:hover {
@@ -486,6 +501,12 @@
       color: var(--muted);
     }
 
+    .card-actions {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     .state-box {
       grid-column: 1 / -1;
       text-align: center;
@@ -530,6 +551,27 @@
     .fab-add:hover {
       transform: translateY(-2px) scale(1.02);
       background: #e5e7eb;
+    }
+
+    .server-toast {
+      position: fixed;
+      left: 20px;
+      bottom: 24px;
+      z-index: 95;
+      max-width: 360px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(18, 15, 8, 0.96);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+      display: none;
+    }
+
+    .server-toast.visible {
+      display: block;
     }
 
     .modal-backdrop {
@@ -721,7 +763,7 @@
 
     .detail-thumb {
       width: 100%;
-      height: 190px;
+      height: 210px;
       object-fit: cover;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -777,6 +819,9 @@
         width: 34px;
         height: 34px;
       }
+      .filter-divider {
+        display: none;
+      }
       .form-row,
       .detail-rows {
         grid-template-columns: 1fr;
@@ -785,6 +830,12 @@
         right: 16px;
         bottom: 16px;
         padding: 13px 16px;
+      }
+      .server-toast {
+        left: 16px;
+        right: 16px;
+        bottom: 82px;
+        max-width: none;
       }
     }
   </style>
@@ -831,7 +882,12 @@
         <input type="text" id="searchInput" placeholder="Search by level name, ID, creator, or format..." />
       </div>
       <div class="filters-wrap">
-        <div class="filters" id="filterBar">
+        <div class="sort-group" id="sortBar" aria-label="Sort macros">
+          <button class="chip active" data-sort="recent">Recent</button>
+          <button class="chip" data-sort="popular">Popular</button>
+        </div>
+        <div class="filter-divider" aria-hidden="true"></div>
+        <div class="filters" id="filterBar" aria-label="Format categories">
           <button class="chip active" data-filter="all">All</button>
           <button class="chip" data-filter="Slc">Slc</button>
           <button class="chip" data-filter="Gdr/Gdr2">Gdr/Gdr2</button>
@@ -866,6 +922,9 @@
     </div>
   </footer>
 
+  <!-- Mini Server Lag / Overload Notice -->
+  <div class="server-toast" id="serverNoticeToast" role="status" aria-live="polite"></div>
+
   <!-- Floating Add Button -->
   <button class="fab-add" type="button" onclick="openSubmitModal()" aria-label="Submit Macro">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
@@ -873,6 +932,23 @@
     </svg>
     <span>Submit Macro</span>
   </button>
+
+  <!-- Published Macro Detail Modal (Idea #6) -->
+  <div class="modal-backdrop" id="macroDetailBackdrop" onclick="closeBackdrop(event, 'macroDetailBackdrop')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="publishedDetailTitle">Macro Details</h3>
+        <button class="close-btn" type="button" onclick="closeModalById('macroDetailBackdrop')" aria-label="Close">&times;</button>
+      </div>
+      <img class="detail-thumb" id="publishedDetailImage" src="" alt="Level preview" />
+      <div class="detail-rows" id="publishedDetailRows"></div>
+      <div class="detail-actions">
+        <button class="btn" type="button" onclick="copyPublishedLevelId()">Copy Level ID</button>
+        <button class="btn btn-primary" id="publishedDetailDownloadBtn" type="button">Download Macro</button>
+      </div>
+      <div class="feedback" id="publishedDetailFeedback"></div>
+    </div>
+  </div>
 
   <!-- Macro Submission Modal -->
   <div class="modal-backdrop" id="submitModalBackdrop" onclick="closeBackdrop(event, 'submitModalBackdrop')">
@@ -1060,6 +1136,12 @@
       rejected: "https://discord.com/api/webhooks/1583358861350535328/KkWHGMV1ZNG8Yp5pdJgige7Sc_DTz1Orjhld3WqeijVsOkkevU_-i02kWwls6NIVsThN"
     };
 
+    const WEBHOOK_ROLE_IDS = {
+      pending: "1583883977633038558",
+      accepted: "1583885126893310103",
+      rejected: "1583885213069742160"
+    };
+
     const FORMAT_EMOJIS = {
       slc: "<:slc:1583508562607472854>",
       cml: "<:cml:1583508583583055956>",
@@ -1082,12 +1164,15 @@
     let allMacros = [];
     let pendingMacros = [];
     let selectedPendingMacro = null;
+    let selectedPublishedMacro = null;
     let pendingDecisionType = null;
+    let currentSort = "recent";
     let currentFilter = "all";
     let cbfEnabled = false;
     let discordServerUrl = localStorage.getItem(DISCORD_LINK_STORAGE_KEY) || "";
     let titleClickCount = 0;
     let titleClickTimer = null;
+    let toastTimer = null;
 
     const macroGrid = document.getElementById("macroGrid");
     const searchInput = document.getElementById("searchInput");
@@ -1096,6 +1181,16 @@
     const dbStatusText = document.getElementById("dbStatusText");
     const adminMenuBtn = document.getElementById("adminMenuBtn");
     const cbfToggleBtn = document.getElementById("cbfToggleBtn");
+    const serverNoticeToast = document.getElementById("serverNoticeToast");
+
+    function showServerNotice(message = "Servers are a bit broken right now. Please wait a few minutes and try again.") {
+      serverNoticeToast.textContent = message;
+      serverNoticeToast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        serverNoticeToast.classList.remove("visible");
+      }, 6500);
+    }
 
     function isAdmin() {
       return localStorage.getItem(ADMIN_STORAGE_KEY) === "true";
@@ -1142,6 +1237,7 @@
 
     async function fetchWithFallback(path, options = {}) {
       let lastError = null;
+      const startedAt = performance.now();
       for (let i = 0; i < FIREBASE_DB_URLS.length; i += 1) {
         const baseUrl = FIREBASE_DB_URLS[i];
         const controller = new AbortController();
@@ -1155,12 +1251,16 @@
           if (!res.ok) {
             throw new Error(`HTTP ${res.status} on ${baseUrl}`);
           }
+          if (performance.now() - startedAt > 4500) {
+            showServerNotice("Servers are running slow right now. Please wait a few minutes if uploads lag.");
+          }
           return { res, baseUrl, isBackup: i > 0 };
         } catch (err) {
           clearTimeout(timeoutId);
           lastError = err;
         }
       }
+      showServerNotice("Servers are a bit broken right now. Please wait a few minutes and try again.");
       throw lastError || new Error("All Firebase databases failed");
     }
 
@@ -1178,7 +1278,8 @@
         uploader: value.uploader || "Anonymous",
         imageUrl: normalizeHttpUrl(value.imageUrl) || DEFAULT_THUMB,
         url: normalizeHttpUrl(value.url) || "",
-        createdAt: value.createdAt || 0
+        downloads: Number(value.downloads) || 0,
+        createdAt: Number(value.createdAt) || 0
       }));
     }
 
@@ -1317,10 +1418,13 @@
         rejected: { title: `${STATUS_EMOJIS.rejected} rejected macro`, color: 0xef4444 }
       }[type];
 
+      const roleId = WEBHOOK_ROLE_IDS[type];
       const embedImageUrl = normalizeHttpUrl(imageUrlOverride || macro.imageUrl) || DEFAULT_THUMB;
       const macroLine = formatMacroLine(macro.bot);
 
       return {
+        content: roleId ? `<@&${roleId}>` : undefined,
+        allowed_mentions: roleId ? { roles: [roleId] } : undefined,
         embeds: [
           {
             title: config.title,
@@ -1359,6 +1463,7 @@
       console.warn("Discord webhook rejected image embed:", res.status, errorText);
 
       const payloadWithoutImage = {
+        ...payload,
         embeds: [
           {
             ...payload.embeds[0],
@@ -1381,6 +1486,7 @@
     }
 
     async function loadMacros() {
+      const startedAt = performance.now();
       try {
         const results = await Promise.allSettled(
           FIREBASE_DB_URLS.map(async (baseUrl) => {
@@ -1408,27 +1514,38 @@
         fulfilled.forEach(({ entries }) => {
           entries.forEach((m) => {
             const dedupeKey = `${m.levelId}::${m.name}::${m.bot}::${m.url}`;
-            if (!mergedByKey.has(dedupeKey)) {
+            const existing = mergedByKey.get(dedupeKey);
+            if (!existing) {
               mergedByKey.set(dedupeKey, m);
+            } else if (m.downloads > existing.downloads) {
+              mergedByKey.set(dedupeKey, { ...existing, downloads: m.downloads });
             }
           });
         });
 
-        allMacros = Array.from(mergedByKey.values()).sort((a, b) => b.createdAt - a.createdAt);
+        allMacros = Array.from(mergedByKey.values());
 
+        dbDot.classList.remove("warn");
         dbDot.classList.add("online");
         const primaryOk = fulfilled.some((f) => f.baseUrl === FIREBASE_DB_URLS[0]);
         dbStatusText.textContent = primaryOk ? "Online" : "Backup Online";
 
+        if (performance.now() - startedAt > 4500) {
+          showServerNotice("Servers are a bit slow right now. Please wait a few minutes if things feel laggy.");
+        }
+
         renderMacros();
       } catch (err) {
         console.error(err);
-        dbStatusText.textContent = "Offline";
+        dbDot.classList.remove("online");
+        dbDot.classList.add("warn");
+        dbStatusText.textContent = "Degraded";
         countText.textContent = "0 macros";
+        showServerNotice("Servers are a bit broken right now. Please wait a few minutes and try again.");
         macroGrid.innerHTML = `
           <div class="state-box">
             <h3>Could not load macros</h3>
-            <p>Check your connection or try refreshing the page.</p>
+            <p>Servers may be overloaded or unreachable. Please wait a few minutes and retry.</p>
             <button class="btn" type="button" onclick="loadMacros()">Retry</button>
           </div>
         `;
@@ -1443,28 +1560,39 @@
       renderMacros();
     }
 
+    function sortMacrosList(list) {
+      const copy = [...list];
+      if (currentSort === "popular") {
+        return copy.sort((a, b) => (b.downloads - a.downloads) || (b.createdAt - a.createdAt));
+      }
+      return copy.sort((a, b) => b.createdAt - a.createdAt);
+    }
+
     function renderMacros() {
       const query = searchInput.value.trim().toLowerCase();
 
-      const filtered = allMacros.filter((m) => {
-        const matchesQuery =
-          m.name.toLowerCase().includes(query) ||
-          String(m.levelId).toLowerCase().includes(query) ||
-          m.creator.toLowerCase().includes(query) ||
-          m.bot.toLowerCase().includes(query) ||
-          m.uploader.toLowerCase().includes(query);
+      const filtered = sortMacrosList(
+        allMacros.filter((m) => {
+          const matchesQuery =
+            m.name.toLowerCase().includes(query) ||
+            String(m.levelId).toLowerCase().includes(query) ||
+            m.creator.toLowerCase().includes(query) ||
+            m.bot.toLowerCase().includes(query) ||
+            m.uploader.toLowerCase().includes(query);
 
-        const matchesFormat =
-          currentFilter === "all" || normalizeFormat(m.bot) === normalizeFormat(currentFilter);
+          const matchesFormat =
+            currentFilter === "all" || normalizeFormat(m.bot) === normalizeFormat(currentFilter);
 
-        const matchesCbf = !cbfEnabled || m.cbf;
+          const matchesCbf = !cbfEnabled || m.cbf;
 
-        return matchesQuery && matchesFormat && matchesCbf;
-      });
+          return matchesQuery && matchesFormat && matchesCbf;
+        })
+      );
 
+      const sortLabel = currentSort === "popular" ? "Popular" : "Recent";
       const activeFilterLabel = currentFilter === "all" ? "All" : currentFilter;
       const cbfSuffix = cbfEnabled ? " + CBF" : "";
-      countText.textContent = `${filtered.length} ${filtered.length === 1 ? "macro" : "macros"} found (${activeFilterLabel}${cbfSuffix})`;
+      countText.textContent = `${filtered.length} ${filtered.length === 1 ? "macro" : "macros"} found (${sortLabel} • ${activeFilterLabel}${cbfSuffix})`;
 
       if (allMacros.length === 0) {
         macroGrid.innerHTML = `
@@ -1481,14 +1609,14 @@
         macroGrid.innerHTML = `
           <div class="state-box">
             <h3>No matches found</h3>
-            <p>Try adjusting your search, format, or CBF toggle.</p>
+            <p>Try adjusting your search, sort, format, or CBF toggle.</p>
           </div>
         `;
         return;
       }
 
       macroGrid.innerHTML = filtered.map((m) => `
-        <article class="card">
+        <article class="card" onclick="openPublishedDetail('${escapeHtml(m.dbBaseUrl)}::${escapeHtml(m.id)}')">
           <img class="card-thumb" src="${escapeHtml(m.imageUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.src='${DEFAULT_THUMB}'" />
           <div class="card-body">
             <div>
@@ -1502,20 +1630,98 @@
               <div class="meta" style="margin-top: 14px;">
                 <span>ID: ${escapeHtml(m.levelId)}</span>
                 <span>GD ${escapeHtml(m.version)}</span>
+                <span>${Number(m.downloads || 0)} pts</span>
                 ${m.cbf ? `<span style="color:#ffffff;border-color:#4b5563;">CBF</span>` : ""}
               </div>
             </div>
             <div class="card-footer">
               <span class="uploader">Uploaded by ${escapeHtml(m.uploader)}</span>
-              ${
-                m.url
-                  ? `<a class="btn btn-primary" href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer" style="padding:7px 14px;font-size:13px;">Download</a>`
-                  : `<button class="btn" disabled style="padding:7px 14px;font-size:13px;cursor:not-allowed;">No Link</button>`
-              }
+              <div class="card-actions" onclick="event.stopPropagation()">
+                ${
+                  m.url
+                    ? `<button class="btn btn-primary" type="button" onclick="triggerMacroDownload('${escapeHtml(m.dbBaseUrl)}::${escapeHtml(m.id)}')" style="padding:7px 14px;font-size:13px;">Download</button>`
+                    : `<button class="btn" disabled style="padding:7px 14px;font-size:13px;cursor:not-allowed;">No Link</button>`
+                }
+              </div>
             </div>
           </div>
         </article>
       `).join("");
+    }
+
+    function findPublishedMacro(compositeKey) {
+      return allMacros.find((m) => `${m.dbBaseUrl}::${m.id}` === compositeKey) || null;
+    }
+
+    async function incrementMacroPopularity(macro) {
+      const nextCount = (Number(macro.downloads) || 0) + 1;
+      macro.downloads = nextCount;
+      renderMacros();
+
+      const targetBase = macro.dbBaseUrl || FIREBASE_DB_URLS[0];
+      const requests = FIREBASE_DB_URLS.map((baseUrl) => {
+        const pathId = baseUrl === targetBase ? macro.id : null;
+        if (!pathId) return Promise.resolve();
+        return fetch(`${baseUrl}/macros/${encodeURIComponent(pathId)}/downloads.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nextCount)
+        }).catch(() => {});
+      });
+
+      await Promise.allSettled(requests);
+    }
+
+    async function triggerMacroDownload(compositeKey) {
+      const macro = findPublishedMacro(compositeKey);
+      if (!macro || !macro.url) return;
+
+      window.open(macro.url, "_blank", "noopener,noreferrer");
+      await incrementMacroPopularity(macro);
+      if (selectedPublishedMacro && `${selectedPublishedMacro.dbBaseUrl}::${selectedPublishedMacro.id}` === compositeKey) {
+        openPublishedDetail(compositeKey);
+      }
+    }
+
+    function openPublishedDetail(compositeKey) {
+      const macro = findPublishedMacro(compositeKey);
+      if (!macro) return;
+      selectedPublishedMacro = macro;
+
+      document.getElementById("publishedDetailTitle").textContent = macro.name;
+      const img = document.getElementById("publishedDetailImage");
+      img.src = macro.imageUrl;
+      img.onerror = () => { img.src = DEFAULT_THUMB; };
+
+      document.getElementById("publishedDetailRows").innerHTML = `
+        <div><strong>ID:</strong> ${escapeHtml(macro.levelId)}</div>
+        <div><strong>Creator:</strong> ${escapeHtml(macro.creator)}</div>
+        <div><strong>Format:</strong> ${escapeHtml(macro.bot)}</div>
+        <div><strong>GD Version:</strong> ${escapeHtml(macro.version)}</div>
+        <div><strong>Uploaded By:</strong> ${escapeHtml(macro.uploader)}</div>
+        <div><strong>Popularity:</strong> ${Number(macro.downloads || 0)} pts</div>
+        <div><strong>CBF:</strong> ${macro.cbf ? "Yes" : "No"}</div>
+        <div><strong>Host:</strong> External Link</div>
+      `;
+
+      const dlBtn = document.getElementById("publishedDetailDownloadBtn");
+      dlBtn.disabled = !macro.url;
+      dlBtn.onclick = () => triggerMacroDownload(`${macro.dbBaseUrl}::${macro.id}`);
+      document.getElementById("publishedDetailFeedback").textContent = "";
+      document.getElementById("macroDetailBackdrop").classList.add("open");
+    }
+
+    async function copyPublishedLevelId() {
+      if (!selectedPublishedMacro) return;
+      const feedback = document.getElementById("publishedDetailFeedback");
+      try {
+        await navigator.clipboard.writeText(String(selectedPublishedMacro.levelId));
+        feedback.className = "feedback ok";
+        feedback.textContent = "Level ID copied.";
+      } catch {
+        feedback.className = "feedback err";
+        feedback.textContent = "Could not copy Level ID.";
+      }
     }
 
     document.getElementById("submitMacroForm").addEventListener("submit", async (e) => {
@@ -1544,6 +1750,7 @@
         imageUrl,
         url: downloadUrl,
         cbf: document.getElementById("usesCbf").checked,
+        downloads: 0,
         createdAt: Date.now()
       };
 
@@ -1571,7 +1778,7 @@
       } catch (err) {
         console.error(err);
         feedback.className = "feedback err";
-        feedback.textContent = "Failed to submit macro. Try again.";
+        feedback.textContent = "Failed to submit macro. Servers may be busy, please wait a few minutes.";
       } finally {
         btn.disabled = false;
         btn.textContent = "Send to Submitted Macros";
@@ -1627,6 +1834,7 @@
         `).join("");
       } catch (err) {
         console.error(err);
+        showServerNotice("Servers are a bit broken right now. Please wait a few minutes and try again.");
         container.innerHTML = `<p class="feedback err">Could not load pending macros.</p>`;
       }
     }
@@ -1696,6 +1904,7 @@
               imageUrl: macro.imageUrl,
               url: macro.url,
               cbf: macro.cbf,
+              downloads: 0,
               createdAt: Date.now()
             })
           });
@@ -1750,10 +1959,19 @@
       }
     }
 
+    document.getElementById("sortBar").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#sortBar .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      currentSort = chip.dataset.sort;
+      renderMacros();
+    });
+
     document.getElementById("filterBar").addEventListener("click", (e) => {
       const chip = e.target.closest(".chip");
       if (!chip) return;
-      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      document.querySelectorAll("#filterBar .chip").forEach((c) => c.classList.remove("active"));
       chip.classList.add("active");
       currentFilter = chip.dataset.filter;
       renderMacros();
