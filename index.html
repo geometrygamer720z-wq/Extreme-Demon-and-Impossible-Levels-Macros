@@ -1184,6 +1184,7 @@
         <button class="btn" type="button" id="toggleEditModeBtn" onclick="toggleEditMode()">Edit Mode</button>
         <button class="btn" type="button" onclick="closeModalById('adminOptionsBackdrop'); openEditAdminPasswordModal();">Edit Admin Password</button>
         <button class="btn btn-discord" type="button" onclick="closeModalById('adminOptionsBackdrop'); openDiscordLinkModal();">Edit Discord Link</button>
+        <button class="btn" type="button" style="border-color:var(--error);color:var(--error);" onclick="logoutAdmin()">Lock Admin Session</button>
       </div>
     </div>
   </div>
@@ -1279,7 +1280,8 @@
       verified: "<:verified:1584786886021349417>"
     };
 
-    const ADMIN_STORAGE_KEY = "edilmw_admin_unlocked_v1";
+    // Bumped to v2 to revoke all previously cached admin sessions
+    const ADMIN_STORAGE_KEY = "edilmw_admin_unlocked_v2";
     const DISCORD_LINK_STORAGE_KEY = "edilmw_discord_url_v1";
     const SUBMIT_COOLDOWN_KEY = "edilmw_submit_cooldown_until_v1";
     const SUBMIT_COOLDOWN_MS = 150 * 1000; // 2 minutes 30 seconds
@@ -1366,6 +1368,15 @@
       if (toggleEditModeBtn) {
         toggleEditModeBtn.textContent = editModeEnabled ? "Exit Edit Mode" : "Edit Mode";
       }
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem(ADMIN_STORAGE_KEY);
+      editModeEnabled = false;
+      closeModalById("adminOptionsBackdrop");
+      syncAdminUI();
+      renderMacros();
+      showMiniToast("Admin session locked.", 3000);
     }
 
     function toggleEditMode() {
