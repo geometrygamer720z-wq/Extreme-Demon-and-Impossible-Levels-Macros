@@ -788,7 +788,7 @@
 
     .detail-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-top: 14px;
     }
@@ -824,6 +824,9 @@
       }
       .form-row,
       .detail-rows {
+        grid-template-columns: 1fr;
+      }
+      .detail-actions {
         grid-template-columns: 1fr;
       }
       .fab-add {
@@ -1190,8 +1193,9 @@
       <div class="detail-rows" id="detailRows"></div>
       <a class="btn" id="detailDownloadLink" href="#" target="_blank" rel="noopener noreferrer" style="width:100%;">Open Macro Link</a>
       <div class="detail-actions">
-        <button class="btn btn-primary" type="button" onclick="askReviewConfirm('accepted')">&#9989;&#65039;</button>
-        <button class="btn" type="button" style="border-color:var(--error);color:var(--error);" onclick="askReviewConfirm('rejected')">&#10060;</button>
+        <button class="btn btn-primary" type="button" onclick="askReviewConfirm('accepted')">Accept</button>
+        <button class="btn" type="button" style="border-color:var(--error);color:var(--error);" onclick="askReviewConfirm('rejected')">Reject</button>
+        <button class="btn" type="button" style="border-color:var(--warn);color:var(--warn);" onclick="askReviewConfirm('ignored')">Ignore</button>
       </div>
       <div class="feedback" id="detailFeedback"></div>
     </div>
@@ -1613,47 +1617,90 @@
       };
     }
 
+    async function warmUpImageUrl(url) {
+      const clean = normalizeHttpUrl(url);
+      if (!clean) return false;
+      return new Promise((resolve) => {
+        const img = new Image();
+        const timer = setTimeout(() => resolve(false), 3500);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(true);
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(false);
+        };
+        img.src = clean;
+      });
+    }
+
+    async function postWebhookWithRetry(url, payload, maxAttempts = 4) {
+      const delays = [0, 1500, 3000, 6000];
+      let lastStatus = 0;
+      let lastText = "";
+
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        if (delays[attempt] > 0) {
+          await new Promise((r) => setTimeout(r, delays[attempt]));
+        }
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) return res;
+        lastStatus = res.status;
+        lastText = await res.text().catch(() => "");
+        if (res.status !== 429 && res.status < 500) break;
+      }
+
+      throw new Error(`Webhook failed (${lastStatus}): ${lastText}`);
+    }
+
     async function sendWebhookEmbed(type, macro) {
       const url = DISCORD_WEBHOOKS[type];
       if (!url) throw new Error("Missing webhook URL");
 
       const cleanImageUrl = normalizeHttpUrl(macro.imageUrl) || DEFAULT_THUMB;
+      await warmUpImageUrl(cleanImageUrl);
+
       const payload = buildWebhookPayload(type, macro, cleanImageUrl);
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
+      try {
+        await postWebhookWithRetry(url, payload, 4);
         return { imageDropped: false };
-      }
-
-      const errorText = await res.text().catch(() => "");
-      console.warn("Discord webhook rejected image embed:", res.status, errorText);
-
-      const payloadWithoutImage = {
-        ...payload,
-        embeds: [
-          {
-            ...payload.embeds[0],
-            image: undefined
-          }
-        ]
-      };
-
-      const fallbackRes = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payloadWithoutImage)
-      });
-
-      if (fallbackRes.ok) {
+      } catch (err) {
+        console.warn("Discord webhook retry failed with image, fallback without image:", err);
+        const payloadWithoutImage = {
+          ...payload,
+          embeds: [{ ...payload.embeds[0], image: undefined }]
+        };
+        await postWebhookWithRetry(url, payloadWithoutImage, 2);
         return { imageDropped: true };
       }
+    }
 
-      throw new Error(`Webhook failed: ${res.status} ${errorText}`);
+    async function deletePendingFromAllDatabases(macro) {
+      const encodedId = encodeURIComponent(macro.id);
+      const targets = new Set([
+        ...(macro.dbBaseUrl ? [macro.dbBaseUrl] : []),
+        ...FIREBASE_DB_URLS
+      ]);
+
+      const results = await Promise.allSettled(
+        Array.from(targets).map(async (baseUrl) => {
+          const res = await fetch(`${baseUrl}/pending_macros/${encodedId}.json`, {
+            method: "DELETE"
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status} on ${baseUrl}`);
+        })
+      );
+
+      const anySuccess = results.some((r) => r.status === "fulfilled");
+      if (!anySuccess) {
+        throw new Error("Failed to delete pending macro from all databases");
+      }
     }
 
     async function loadMacros() {
@@ -2156,10 +2203,16 @@
     function askReviewConfirm(type) {
       if (!selectedPendingMacro) return;
       pendingDecisionType = type;
-      const label = type === "accepted" ? "accept and publish" : "reject";
+
+      const labels = {
+        accepted: "accept and publish",
+        rejected: "reject",
+        ignored: "ignore and permanently remove from pending (no webhook)"
+      };
+
       document.getElementById("confirmTitle").textContent = "Confirm Action";
       document.getElementById("confirmText").textContent =
-        `Are you sure you want to ${label} "${selectedPendingMacro.name}"?`;
+        `Are you sure you want to ${labels[type] || type} "${selectedPendingMacro.name}"?`;
 
       const confirmBtn = document.getElementById("confirmActionBtn");
       confirmBtn.onclick = executeReviewDecision;
@@ -2177,7 +2230,9 @@
       confirmBtn.textContent = "Processing...";
 
       try {
-        await sendWebhookEmbed(type, macro);
+        if (type !== "ignored") {
+          await sendWebhookEmbed(type, macro);
+        }
 
         if (type === "accepted") {
           await fetchWithFallback("/macros.json", {
@@ -2201,16 +2256,7 @@
           });
         }
 
-        const deleteTargetUrl = macro.dbBaseUrl || FIREBASE_DB_URLS[0];
-        const deleteRes = await fetch(
-          `${deleteTargetUrl}/pending_macros/${encodeURIComponent(macro.id)}.json`,
-          { method: "DELETE" }
-        );
-        if (!deleteRes.ok) {
-          await fetchWithFallback(`/pending_macros/${encodeURIComponent(macro.id)}.json`, {
-            method: "DELETE"
-          });
-        }
+        await deletePendingFromAllDatabases(macro);
 
         closeModalById("confirmReviewBackdrop");
         closeModalById("pendingDetailBackdrop");
