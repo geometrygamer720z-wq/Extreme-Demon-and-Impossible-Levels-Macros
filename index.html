@@ -38,11 +38,7 @@
       --radius: 14px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -53,11 +49,7 @@
       overflow-x: hidden;
     }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
 
     header {
       position: sticky;
@@ -84,762 +76,137 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--text);
-      user-select: none;
-      min-width: 0;
-      flex: 1;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--text); user-select: none; min-width: 0; flex: 1; }
+    .brand-icon { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.22); flex-shrink: 0; background: rgba(0, 0, 0, 0.65); }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-text { min-width: 0; cursor: pointer; padding: 2px 4px; border-radius: 8px; }
+    .brand-text h1 { font-size: clamp(14px, 2.2vw, 17px); font-weight: 800; letter-spacing: -0.3px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
+    .brand-text span { display: block; font-size: 11px; color: #d1d5db; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
 
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      flex-shrink: 0;
-      background: rgba(0, 0, 0, 0.65);
-    }
-
-    .brand-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .brand-text {
-      min-width: 0;
-      cursor: pointer;
-      padding: 2px 4px;
-      border-radius: 8px;
-    }
-
-    .brand-text h1 {
-      font-size: clamp(14px, 2.2vw, 17px);
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-    }
-
-    .brand-text span {
-      display: block;
-      font-size: 11px;
-      color: #d1d5db;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; transition: all 0.18s ease; text-decoration: none;
     }
-
-    .btn:hover:not(:disabled) {
-      background: var(--surface-hover);
-      border-color: #32323d;
-      transform: translateY(-1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: #ffffff;
-      border-color: #ffffff;
-      color: #000000;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: #e5e7eb;
-      border-color: #e5e7eb;
-    }
-
-    .btn-discord {
-      background: rgba(88, 101, 242, 0.92);
-      border-color: rgba(255, 255, 255, 0.16);
-      color: #fff;
-    }
-
-    .btn-discord:hover:not(:disabled) {
-      background: #4752c4;
-      border-color: rgba(255, 255, 255, 0.25);
-    }
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: #32323d; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: #ffffff; border-color: #ffffff; color: #000000; }
+    .btn-primary:hover:not(:disabled) { background: #e5e7eb; border-color: #e5e7eb; }
+    .btn-discord { background: rgba(88, 101, 242, 0.92); border-color: rgba(255, 255, 255, 0.16); color: #fff; }
+    .btn-discord:hover:not(:disabled) { background: #4752c4; border-color: rgba(255, 255, 255, 0.25); }
 
     .admin-menu-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(12, 12, 15, 0.85);
-      color: var(--text);
-      font-size: 20px;
-      font-weight: 800;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .admin-menu-btn.visible {
-      display: inline-flex;
-    }
-
-    .hero {
-      padding: 48px 0 32px;
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: #0c0c0f;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 16px;
-    }
-
-    .hero h2 {
-      font-size: clamp(28px, 5vw, 44px);
-      font-weight: 800;
-      letter-spacing: -1px;
-      margin-bottom: 12px;
-    }
-
-    .hero p {
-      color: var(--muted);
-      max-width: 600px;
-      margin: 0 auto 28px;
-      font-size: 15px;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-      background: var(--surface);
-      padding: 14px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 240px;
-      position: relative;
-    }
-
-    .search-box input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 14px 11px 38px;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .search-box input:focus {
-      border-color: #ffffff;
-    }
-
-    .search-box svg {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-    }
-
-    .filters-wrap {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .sort-group,
-    .filters {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .filter-divider {
-      width: 1px;
-      height: 22px;
-      background: var(--border);
-    }
-
-    .chip {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .chip:hover {
-      color: var(--text);
-      border-color: #32323d;
-    }
-
-    .chip.active {
-      background: #ffffff;
-      border-color: #ffffff;
-      color: #000000;
-    }
-
-    .cbf-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .cbf-toggle:hover {
-      color: var(--text);
-      border-color: #32323d;
-    }
-
-    .cbf-toggle.active {
-      background: #1a2e22;
-      border-color: var(--success);
-      color: #86efac;
-    }
-
-    .status-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .db-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
-
-    .dot.online {
-      background: var(--success);
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-    }
-
-    .dot.warn {
-      background: var(--warn);
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px;
-      padding-bottom: 96px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.18s ease, border-color 0.18s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: #32323d;
-    }
-
-    .card-thumb {
-      width: 100%;
-      height: 165px;
-      object-fit: cover;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      display: block;
-    }
-
-    .card-body {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
-      justify-content: space-between;
-    }
-
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .card h3 {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-      margin-bottom: 4px;
-    }
-
-    .creator {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .format-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .meta span {
-      background: var(--bg);
-      padding: 4px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .uploader {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .card-actions {
-      display: inline-flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .state-box {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 64px 20px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-    }
-
-    .state-box h3 {
-      font-size: 20px;
-      margin-bottom: 8px;
-    }
-
-    .state-box p {
-      color: var(--muted);
-      font-size: 14px;
-      max-width: 440px;
-      margin: 0 auto 20px;
-    }
-
-    .fab-add {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      z-index: 80;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 20px;
-      border-radius: 999px;
-      background: #ffffff;
-      color: #000000;
-      border: 1px solid #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
-      transition: transform 0.18s ease, background 0.18s ease;
-    }
-
-    .fab-add:hover {
-      transform: translateY(-2px) scale(1.02);
-      background: #e5e7eb;
-    }
-
-    .mini-toast {
-      position: fixed;
-      left: 20px;
-      bottom: 24px;
-      z-index: 140;
-      max-width: 380px;
-      padding: 11px 15px;
-      border-radius: 11px;
-      background: rgba(18, 15, 8, 0.96);
-      border: 1px solid rgba(245, 158, 11, 0.6);
-      color: #fde68a;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
-      display: none;
-      pointer-events: none;
-    }
-
-    .mini-toast.visible {
-      display: block;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.84);
-      backdrop-filter: blur(6px);
-      display: none;
-      place-items: center;
-      padding: 20px;
-      z-index: 100;
-      overflow-y: auto;
-    }
-
-    .modal-backdrop.open {
-      display: grid;
-    }
-
-    .modal-backdrop.top-layer {
-      z-index: 120;
-    }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      max-width: 500px;
-      width: 100%;
-      padding: 24px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
-    }
-
-    .modal.center {
-      max-width: 420px;
-      text-align: center;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-      gap: 12px;
-    }
-
-    .modal h3 {
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .close-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 16px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .form-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .field input,
-    .field select {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-      font-family: inherit;
-    }
-
-    .field input:focus,
-    .field select:focus {
-      border-color: #ffffff;
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .checkbox-row input {
-      width: 16px;
-      height: 16px;
-      accent-color: #ffffff;
-      cursor: pointer;
-    }
-
-    .host-note {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .host-note a {
-      color: #ffffff;
-      text-decoration: underline;
-    }
-
-    .feedback {
-      margin-top: 12px;
-      font-size: 13px;
-      text-align: center;
-      min-height: 18px;
-    }
-
-    .feedback.ok {
-      color: var(--success);
-    }
-
-    .feedback.err {
-      color: var(--error);
-    }
-
-    .pending-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-
-    .pending-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      text-align: left;
-      width: 100%;
-      color: var(--text);
-    }
-
-    .pending-item:hover {
-      border-color: #4b5563;
-      background: var(--surface-hover);
-    }
-
-    .pending-item small {
-      color: var(--muted);
-      display: block;
-    }
-
-    .detail-thumb {
-      width: 100%;
-      height: 210px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-      background: var(--bg);
-    }
-
-    .detail-rows {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 13px;
-      margin-bottom: 14px;
-    }
-
-    .detail-rows div {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 8px;
-    }
-
-    .detail-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .confirm-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 24px 0;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-    }
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(12, 12, 15, 0.85);
+      color: var(--text); font-size: 20px; font-weight: 800; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+    }
+    .admin-menu-btn.visible { display: inline-flex; }
+
+    .hero { padding: 48px 0 32px; text-align: center; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #0c0c0f; border: 1px solid var(--border); color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 16px; }
+    .hero h2 { font-size: clamp(28px, 5vw, 44px); font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
+    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 28px; font-size: 15px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 24px; background: var(--surface); padding: 14px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .search-box { flex: 1; min-width: 240px; position: relative; }
+    .search-box input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 11px 14px 11px 38px; border-radius: 10px; font-size: 14px; outline: none; transition: border-color 0.2s; }
+    .search-box input:focus { border-color: #ffffff; }
+    .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+    .filters-wrap { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .sort-group, .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .filter-divider { width: 1px; height: 22px; background: var(--border); }
+
+    .chip { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .chip:hover { color: var(--text); border-color: #32323d; }
+    .chip.active { background: #ffffff; border-color: #ffffff; color: #000000; }
+
+    .cbf-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .cbf-toggle.active { background: #1a2e22; border-color: var(--success); color: #86efac; }
+
+    .status-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+    .db-status { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.online { background: var(--success); box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); }
+    .dot.warn { background: var(--warn); box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding-bottom: 96px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.18s ease, border-color 0.18s ease; }
+    .card:hover { transform: translateY(-2px); border-color: #32323d; }
+    .card-thumb { width: 100%; height: 165px; object-fit: cover; background: var(--bg); border-bottom: 1px solid var(--border); display: block; }
+    .card-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; flex: 1; justify-content: space-between; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .card h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.2px; margin-bottom: 4px; }
+    .creator { font-size: 13px; color: var(--muted); }
+    .format-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--text); white-space: nowrap; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
+    .meta span { background: var(--bg); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .uploader { font-size: 12px; color: var(--muted); }
+    .card-actions { display: inline-flex; gap: 8px; align-items: center; }
+
+    .state-box { grid-column: 1 / -1; text-align: center; padding: 64px 20px; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+    .state-box h3 { font-size: 20px; margin-bottom: 8px; }
+    .state-box p { color: var(--muted); font-size: 14px; max-width: 440px; margin: 0 auto 20px; }
+
+    .fab-add { position: fixed; right: 24px; bottom: 24px; z-index: 80; display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 999px; background: #ffffff; color: #000000; border: 1px solid #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75); transition: transform 0.18s ease, background 0.18s ease; }
+    .fab-add:hover { transform: translateY(-2px) scale(1.02); background: #e5e7eb; }
+
+    .mini-toast { position: fixed; left: 20px; bottom: 24px; z-index: 140; max-width: 380px; padding: 11px 15px; border-radius: 11px; background: rgba(18, 15, 8, 0.96); border: 1px solid rgba(245, 158, 11, 0.6); color: #fde68a; font-size: 13px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8); display: none; pointer-events: none; }
+    .mini-toast.visible { display: block; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(6px); display: none; place-items: center; padding: 20px; z-index: 100; overflow-y: auto; }
+    .modal-backdrop.open { display: grid; }
+    .modal-backdrop.top-layer { z-index: 120; }
+
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; max-width: 500px; width: 100%; padding: 24px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88); }
+    .modal.center { max-width: 420px; text-align: center; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; }
+    .modal h3 { font-size: 20px; font-weight: 700; }
+    .close-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 16px; display: grid; place-items: center; flex-shrink: 0; }
+
+    .form-grid { display: flex; flex-direction: column; gap: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .field input, .field select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 11px 12px; border-radius: 10px; font-size: 14px; outline: none; font-family: inherit; }
+    .field input:focus, .field select:focus { border-color: #ffffff; }
+
+    .checkbox-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; font-size: 14px; cursor: pointer; }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: #ffffff; cursor: pointer; }
+
+    .host-note { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center; }
+    .host-note a { color: #ffffff; text-decoration: underline; }
+    .feedback { margin-top: 12px; font-size: 13px; text-align: center; min-height: 18px; }
+    .feedback.ok { color: var(--success); }
+    .feedback.err { color: var(--error); }
+
+    .pending-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
+    .pending-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); cursor: pointer; text-align: left; width: 100%; color: var(--text); }
+    .pending-item:hover { border-color: #4b5563; background: var(--surface-hover); }
+    .pending-item small { color: var(--muted); display: block; }
+
+    .detail-thumb { width: 100%; height: 210px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; background: var(--bg); }
+    .detail-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; margin-bottom: 14px; }
+    .detail-rows div { background: var(--bg); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; }
+    .detail-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+
+    footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--muted); font-size: 13px; }
 
     @media (max-width: 640px) {
-      .nav-actions .btn span {
-        display: none;
-      }
-      .nav-actions .btn {
-        padding: 10px 12px;
-      }
-      .brand-icon {
-        width: 34px;
-        height: 34px;
-      }
-      .filter-divider {
-        display: none;
-      }
-      .form-row,
-      .detail-rows {
-        grid-template-columns: 1fr;
-      }
-      .detail-actions {
-        grid-template-columns: 1fr;
-      }
-      .fab-add {
-        right: 16px;
-        bottom: 16px;
-        padding: 13px 16px;
-      }
-      .mini-toast {
-        left: 16px;
-        right: 16px;
-        bottom: 82px;
-        max-width: none;
-      }
+      .nav-actions .btn span { display: none; }
+      .nav-actions .btn { padding: 10px 12px; }
+      .brand-icon { width: 34px; height: 34px; }
+      .filter-divider { display: none; }
+      .form-row, .detail-rows { grid-template-columns: 1fr; }
+      .detail-actions { grid-template-columns: 1fr; }
+      .fab-add { right: 16px; bottom: 16px; padding: 13px 16px; }
+      .mini-toast { left: 16px; right: 16px; bottom: 82px; max-width: none; }
     }
   </style>
 </head>
@@ -926,10 +293,8 @@
     </div>
   </footer>
 
-  <!-- Mini Toast Notification (server lag or submission cooldown) -->
   <div class="mini-toast" id="miniToast" role="status" aria-live="polite"></div>
 
-  <!-- Floating Add Button -->
   <button class="fab-add" type="button" onclick="handleSubmitButtonClick()" aria-label="Submit Macro">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
       <path d="M12 5v14M5 12h14"/>
@@ -1027,7 +392,7 @@
     </div>
   </div>
 
-  <!-- Admin Edit Macro Modal (Firebase only, no webhook) -->
+  <!-- Admin Edit Macro Modal -->
   <div class="modal-backdrop top-layer" id="editMacroBackdrop" onclick="closeBackdrop(event, 'editMacroBackdrop')">
     <div class="modal">
       <div class="modal-header">
@@ -1136,25 +501,7 @@
     </div>
   </div>
 
-  <!-- Admin Password Change Modal -->
-  <div class="modal-backdrop" id="adminPassBackdrop" onclick="closeBackdrop(event, 'adminPassBackdrop')">
-    <div class="modal center">
-      <div class="modal-header">
-        <h3>Edit Admin Password</h3>
-        <button class="close-btn" type="button" onclick="closeModalById('adminPassBackdrop')" aria-label="Close">&times;</button>
-      </div>
-      <form class="form-grid" id="adminPassForm">
-        <div class="field">
-          <label for="newAdminPasswordInput">New Password</label>
-          <input type="password" id="newAdminPasswordInput" required autocomplete="off" placeholder="Enter new password" />
-        </div>
-        <button class="btn btn-primary" type="submit" id="saveAdminPassBtn">Save Password</button>
-        <div class="feedback" id="adminPassFeedback"></div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Admin Password Modal -->
+  <!-- Admin Login Modal -->
   <div class="modal-backdrop" id="adminAuthBackdrop" onclick="closeBackdrop(event, 'adminAuthBackdrop')">
     <div class="modal center">
       <div class="modal-header">
@@ -1163,10 +510,14 @@
       </div>
       <form class="form-grid" id="adminAuthForm">
         <div class="field">
-          <label for="adminPasswordInput">Admin Password</label>
-          <input type="password" id="adminPasswordInput" required autocomplete="off" placeholder="Enter exact password" />
+          <label for="adminEmailInput">Admin Email</label>
+          <input type="email" id="adminEmailInput" required autocomplete="username" placeholder="admin@example.com" />
         </div>
-        <button class="btn btn-primary" type="submit">Unlock Admin</button>
+        <div class="field">
+          <label for="adminPasswordInput">Admin Password</label>
+          <input type="password" id="adminPasswordInput" required autocomplete="current-password" placeholder="Enter password" />
+        </div>
+        <button class="btn btn-primary" type="submit" id="adminLoginSubmitBtn">Unlock Admin</button>
         <div class="feedback" id="adminAuthFeedback"></div>
       </form>
     </div>
@@ -1182,7 +533,6 @@
       <div class="form-grid">
         <button class="btn btn-primary" type="button" onclick="openPendingListModal()">Pending Macros</button>
         <button class="btn" type="button" id="toggleEditModeBtn" onclick="toggleEditMode()">Edit Mode</button>
-        <button class="btn" type="button" onclick="closeModalById('adminOptionsBackdrop'); openEditAdminPasswordModal();">Edit Admin Password</button>
         <button class="btn btn-discord" type="button" onclick="closeModalById('adminOptionsBackdrop'); openDiscordLinkModal();">Edit Discord Link</button>
         <button class="btn" type="button" style="border-color:var(--error);color:var(--error);" onclick="logoutAdmin()">Lock Admin Session</button>
       </div>
@@ -1242,17 +592,32 @@
     </div>
   </div>
 
-  <script>
-    const FIREBASE_DB_URLS = [
-      "https://impossible-levels-macros-default-rtdb.firebaseio.com",
-      "https://ilmw-extras-default-rtdb.firebaseio.com"
-    ];
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    const DISCORD_WEBHOOKS = {
-      pending: "https://discord.com/api/webhooks/1583356382009098331/ZgK76pyhr1x1VWhuSUoQ5naXY_UZ_PmgAsRH8cYTfER36GZn0wiVHrxiK78qSnGrgJqM",
-      accepted: "https://discord.com/api/webhooks/1583357957284958320/r9o0MwAR-Epwsk8LJj6kgE_CpFAZKy5i2Agn-_104d8VGdRMwWPDZoNMG1oU_psZHpAp",
-      rejected: "https://discord.com/api/webhooks/1583358861350535328/KkWHGMV1ZNG8Yp5pdJgige7Sc_DTz1Orjhld3WqeijVsOkkevU_-i02kWwls6NIVsThN"
+    // Base 1 (principal): protegida con Firebase Auth + UID
+    const ADMIN_UID = "XHwsrBi35PXfFwpGsMdFSr7uSco2";
+    const FIREBASE_WEB_API_KEY = "AIzaSyB3Vs1GOQ2tFJo_Q-rVrN31QRfpKlIQGh4";
+    const PRIMARY_DB_URL = "https://impossible-levels-macros-default-rtdb.firebaseio.com";
+
+    // Base 2 (descargas): libre/pública, sin auth ni API
+    const DOWNLOADS_DB_URL = "https://ilmw-extras-default-rtdb.firebaseio.com";
+
+    const firebaseConfig = {
+      apiKey: FIREBASE_WEB_API_KEY,
+      authDomain: "impossible-levels-macros.firebaseapp.com",
+      projectId: "impossible-levels-macros",
+      databaseURL: PRIMARY_DB_URL
     };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
 
     const WEBHOOK_ROLE_IDS = {
       pending: "1583883977633038558",
@@ -1260,33 +625,33 @@
       rejected: "1583885213069742160"
     };
 
-    const FORMAT_EMOJIS = {
-      slc: "<:slc:1583508562607472854>",
-      cml: "<:cml:1583508583583055956>",
-      gdr: "<:gdr:1583509129409073213>",
-      gdr2: "<:gdr2:1583509151869308972>",
-      ttr: "<:ttr:1583508600263811094>"
+    const FALLBACK_FORMAT_EMOJIS = {
+      slc: "<:emoji_1:1585020228642013377>",
+      cml: "<:emoji_2:1585020270765285487>",
+      ttr: "<:emoji_3:1585020301421318254>",
+      gdr: "<:emoji_3:1585020326331285534>",
+      gdr2: "<:emoji_5:1585020358959042653>"
     };
 
-    const STATUS_EMOJIS = {
-      pending: "<:submitted:1583539488704045087>",
-      accepted: "<:accepted:1583509384158253087>",
-      rejected: "<:rejected:1583509476713963541>"
+    const FALLBACK_STATUS_EMOJIS = {
+      pending: "<:emoji_16:1585024577199800360>",
+      accepted: "<:emoji_6:1585020395650687196>",
+      rejected: "<:emoji_7:1585020425992151195>"
     };
 
-    const MACRO_STATUS_EMOJIS = {
-      impossible: "<:impossible:1584787035565064314>",
-      unverified: "<:unverified:1584786988987449466>",
-      verified: "<:verified:1584786886021349417>"
+    const FALLBACK_MACRO_STATUS_EMOJIS = {
+      impossible: "<:emoji_9:1585020474629562368>",
+      unverified: "<:emoji_10:1585020498688082081>",
+      verified: "<:emoji_14:1585022427442708611>"
     };
 
-    // Bumped to v2 to revoke all previously cached admin sessions
-    const ADMIN_STORAGE_KEY = "edilmw_admin_unlocked_v2";
     const DISCORD_LINK_STORAGE_KEY = "edilmw_discord_url_v1";
     const SUBMIT_COOLDOWN_KEY = "edilmw_submit_cooldown_until_v1";
-    const SUBMIT_COOLDOWN_MS = 150 * 1000; // 2 minutes 30 seconds
+    const SUBMIT_COOLDOWN_MS = 150 * 1000;
     const DEFAULT_THUMB = "https://ezfiles.net/api/share/7b8ec4b7354e5c7710f1a273d1c26fe9/stream";
 
+    let currentUser = null;
+    let adminSettings = null;
     let allMacros = [];
     let pendingMacros = [];
     let selectedPendingMacro = null;
@@ -1310,6 +675,15 @@
     const toggleEditModeBtn = document.getElementById("toggleEditModeBtn");
     const cbfToggleBtn = document.getElementById("cbfToggleBtn");
     const miniToast = document.getElementById("miniToast");
+
+    function isAdmin() {
+      return Boolean(currentUser && currentUser.uid === ADMIN_UID);
+    }
+
+    async function getIdTokenOrThrow() {
+      if (!isAdmin()) throw new Error("Admin session required.");
+      return await currentUser.getIdToken();
+    }
 
     function showMiniToast(message, durationMs = 4500) {
       miniToast.textContent = message;
@@ -1335,43 +709,44 @@
       const totalSeconds = Math.ceil(ms / 1000);
       const minutes = Math.floor(totalSeconds / 60);
       const seconds = totalSeconds % 60;
-      if (minutes > 0) {
-        return `${minutes}m ${String(seconds).padStart(2, "0")}s`;
-      }
-      return `${seconds}s`;
+      return minutes > 0 ? `${minutes}m ${String(seconds).padStart(2, "0")}s` : `${seconds}s`;
     }
 
     function startSubmitCooldown() {
-      const until = Date.now() + SUBMIT_COOLDOWN_MS;
-      localStorage.setItem(SUBMIT_COOLDOWN_KEY, String(until));
-    }
-
-    function handleSubmitButtonClick() {
-      const remaining = getRemainingCooldownMs();
-      if (remaining > 0) {
-        showMiniToast(`Please wait ${formatRemainingTime(remaining)} before submitting another macro.`);
-        return;
-      }
-      openSubmitModal();
-    }
-
-    function isAdmin() {
-      return localStorage.getItem(ADMIN_STORAGE_KEY) === "true";
+      localStorage.setItem(SUBMIT_COOLDOWN_KEY, String(Date.now() + SUBMIT_COOLDOWN_MS));
     }
 
     function syncAdminUI() {
       const admin = isAdmin();
       adminMenuBtn.classList.toggle("visible", admin);
-      if (!admin) {
-        editModeEnabled = false;
-      }
+      if (!admin) editModeEnabled = false;
       if (toggleEditModeBtn) {
         toggleEditModeBtn.textContent = editModeEnabled ? "Exit Edit Mode" : "Edit Mode";
       }
     }
 
-    function logoutAdmin() {
-      localStorage.removeItem(ADMIN_STORAGE_KEY);
+    async function loadAdminSettings() {
+      if (!isAdmin()) {
+        adminSettings = null;
+        return;
+      }
+      try {
+        const token = await getIdTokenOrThrow();
+        const res = await fetch(`${PRIMARY_DB_URL}/settings.json?auth=${encodeURIComponent(token)}`);
+        if (!res.ok) return;
+        adminSettings = await res.json();
+        if (typeof adminSettings?.discordUrl === "string" && adminSettings.discordUrl.trim()) {
+          discordServerUrl = adminSettings.discordUrl.trim();
+          localStorage.setItem(DISCORD_LINK_STORAGE_KEY, discordServerUrl);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function logoutAdmin() {
+      if (!isAdmin()) return;
+      await signOut(auth);
       editModeEnabled = false;
       closeModalById("adminOptionsBackdrop");
       syncAdminUI();
@@ -1387,80 +762,6 @@
       renderMacros();
       showMiniToast(editModeEnabled ? "Edit Mode enabled." : "Exited Edit Mode.", 3000);
     }
-
-    async function sha256Hex(text) {
-      const data = new TextEncoder().encode(String(text));
-      const digest = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(digest))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
-    async function fetchStoredAdminHash() {
-      for (const baseUrl of FIREBASE_DB_URLS) {
-        try {
-          const res = await fetch(`${baseUrl}/settings/adminPasswordHash.json`);
-          if (!res.ok) continue;
-          const val = await res.json();
-          if (typeof val === "string" && val.trim()) return val.trim();
-        } catch (_) {}
-      }
-      return "";
-    }
-
-    function openEditAdminPasswordModal() {
-      if (!isAdmin()) return;
-      document.getElementById("newAdminPasswordInput").value = "";
-      document.getElementById("adminPassFeedback").textContent = "";
-      document.getElementById("adminPassBackdrop").classList.add("open");
-    }
-
-    document.getElementById("adminPassForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isAdmin()) return;
-
-      const newPass = document.getElementById("newAdminPasswordInput").value.trim();
-      const feedback = document.getElementById("adminPassFeedback");
-      const btn = document.getElementById("saveAdminPassBtn");
-
-      if (newPass.length < 4) {
-        feedback.className = "feedback err";
-        feedback.textContent = "Password must be at least 4 characters.";
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-
-      try {
-        const hash = await sha256Hex(newPass);
-        const results = await Promise.allSettled(
-          FIREBASE_DB_URLS.map(async (baseUrl) => {
-            const res = await fetch(`${baseUrl}/settings/adminPasswordHash.json`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(hash)
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          })
-        );
-
-        if (!results.some((r) => r.status === "fulfilled")) {
-          throw new Error("Failed to save password hash");
-        }
-
-        feedback.className = "feedback ok";
-        feedback.textContent = "Admin password updated.";
-        setTimeout(() => closeModalById("adminPassBackdrop"), 700);
-      } catch (err) {
-        console.error(err);
-        feedback.className = "feedback err";
-        feedback.textContent = "Could not update admin password.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Save Password";
-      }
-    });
 
     function normalizeHttpUrl(value) {
       const trimmed = String(value || "").trim();
@@ -1495,9 +796,21 @@
       return "";
     }
 
+    function getEmojiTag(key, fallback) {
+      const tag = adminSettings?.emojis?.[key]?.tag;
+      return typeof tag === "string" && tag.trim() ? tag.trim() : fallback;
+    }
+
     function formatMacroLine(formatValue) {
       const key = normalizeFormat(formatValue);
-      const emoji = FORMAT_EMOJIS[key] || "";
+      const map = {
+        slc: getEmojiTag("slc", FALLBACK_FORMAT_EMOJIS.slc),
+        cml: getEmojiTag("cml", FALLBACK_FORMAT_EMOJIS.cml),
+        ttr: getEmojiTag("ttr", FALLBACK_FORMAT_EMOJIS.ttr),
+        gdr: getEmojiTag("gdr", FALLBACK_FORMAT_EMOJIS.gdr),
+        gdr2: getEmojiTag("gdr2", FALLBACK_FORMAT_EMOJIS.gdr2)
+      };
+      const emoji = map[key] || "";
       const ext = `(.${key || "macro"})`;
       return emoji ? `${emoji} ${ext}` : ext;
     }
@@ -1505,44 +818,20 @@
     function formatStatusLine(statusValue) {
       const normalized = normalizeStatus(statusValue);
       if (!normalized) return "Unselected";
-      const emoji = MACRO_STATUS_EMOJIS[normalized.toLowerCase()] || "";
+      const key = normalized.toLowerCase();
+      const map = {
+        impossible: getEmojiTag("impossible", FALLBACK_MACRO_STATUS_EMOJIS.impossible),
+        unverified: getEmojiTag("possible", FALLBACK_MACRO_STATUS_EMOJIS.unverified),
+        verified: getEmojiTag("easy_demon", FALLBACK_MACRO_STATUS_EMOJIS.verified)
+      };
+      const emoji = map[key] || "";
       return emoji ? `${emoji} ${normalized}` : normalized;
     }
 
-    async function fetchWithFallback(path, options = {}) {
-      let lastError = null;
-      const startedAt = performance.now();
-      for (let i = 0; i < FIREBASE_DB_URLS.length; i += 1) {
-        const baseUrl = FIREBASE_DB_URLS[i];
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 7000);
-        try {
-          const res = await fetch(`${baseUrl}${path}`, {
-            ...options,
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-          if (!res.ok) {
-            throw new Error(`HTTP ${res.status} on ${baseUrl}`);
-          }
-          if (performance.now() - startedAt > 4500) {
-            showMiniToast("Servers are running slow right now. Please wait a few minutes if uploads lag.", 6500);
-          }
-          return { res, baseUrl, isBackup: i > 0 };
-        } catch (err) {
-          clearTimeout(timeoutId);
-          lastError = err;
-        }
-      }
-      showMiniToast("Servers are a bit broken right now. Please wait a few minutes and try again.", 6500);
-      throw lastError || new Error("All Firebase databases failed");
-    }
-
-    function mapFirebaseEntries(data, sourceBaseUrl) {
+    function mapFirebaseEntries(data, downloadsMap = {}) {
       if (!data || typeof data !== "object") return [];
       return Object.entries(data).map(([id, value]) => ({
         id,
-        dbBaseUrl: sourceBaseUrl,
         name: value.name || "Untitled Level",
         levelId: value.levelId || "N/A",
         creator: value.creator || "Unknown Creator",
@@ -1554,32 +843,9 @@
         uploader: value.uploader || "Anonymous",
         imageUrl: normalizeHttpUrl(value.imageUrl) || DEFAULT_THUMB,
         url: normalizeHttpUrl(value.url) || "",
-        downloads: Number(value.downloads) || 0,
+        downloads: Number(downloadsMap?.[id] ?? value.downloads ?? 0) || 0,
         createdAt: Number(value.createdAt) || 0
       }));
-    }
-
-    async function loadDiscordLink() {
-      try {
-        const results = await Promise.allSettled(
-          FIREBASE_DB_URLS.map(async (baseUrl) => {
-            const res = await fetch(`${baseUrl}/settings/discordUrl.json`);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return await res.json();
-          })
-        );
-        const found = results
-          .filter((r) => r.status === "fulfilled" && typeof r.value === "string" && r.value.trim())
-          .map((r) => normalizeHttpUrl(r.value))
-          .find(Boolean);
-
-        if (found) {
-          discordServerUrl = found;
-          localStorage.setItem(DISCORD_LINK_STORAGE_KEY, found);
-        }
-      } catch (err) {
-        console.error(err);
-      }
     }
 
     function handleDiscordButton() {
@@ -1587,7 +853,6 @@
         openDiscordLinkModal();
         return;
       }
-
       const validUrl = normalizeHttpUrl(discordServerUrl);
       if (validUrl) {
         window.open(validUrl, "_blank", "noopener,noreferrer");
@@ -1604,6 +869,7 @@
 
     document.getElementById("discordLinkForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!isAdmin()) return;
       const input = document.getElementById("discordInviteInput");
       const feedback = document.getElementById("discordLinkFeedback");
       const btn = document.getElementById("saveDiscordBtn");
@@ -1619,23 +885,18 @@
       btn.textContent = "Saving...";
 
       try {
-        await Promise.allSettled(
-          FIREBASE_DB_URLS.map((baseUrl) =>
-            fetch(`${baseUrl}/settings/discordUrl.json`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(cleanUrl)
-            })
-          )
-        );
-
+        const token = await getIdTokenOrThrow();
+        const res = await fetch(`${PRIMARY_DB_URL}/settings/discordUrl.json?auth=${encodeURIComponent(token)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(cleanUrl)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         discordServerUrl = cleanUrl;
         localStorage.setItem(DISCORD_LINK_STORAGE_KEY, cleanUrl);
         feedback.className = "feedback ok";
         feedback.textContent = "Discord Server link saved.";
-        setTimeout(() => {
-          closeModalById("discordLinkBackdrop");
-        }, 700);
+        setTimeout(() => closeModalById("discordLinkBackdrop"), 700);
       } catch (err) {
         console.error(err);
         feedback.className = "feedback err";
@@ -1649,7 +910,6 @@
     document.getElementById("brandTextTrigger").addEventListener("click", () => {
       titleClickCount += 1;
       clearTimeout(titleClickTimer);
-
       if (titleClickCount >= 3) {
         titleClickCount = 0;
         if (isAdmin()) {
@@ -1661,221 +921,105 @@
         }
         return;
       }
-
-      titleClickTimer = setTimeout(() => {
-        titleClickCount = 0;
-      }, 650);
+      titleClickTimer = setTimeout(() => { titleClickCount = 0; }, 650);
     });
 
     document.getElementById("adminAuthForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const inputVal = document.getElementById("adminPasswordInput").value;
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const pass = document.getElementById("adminPasswordInput").value;
       const feedback = document.getElementById("adminAuthFeedback");
-      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const btn = document.getElementById("adminLoginSubmitBtn");
 
-      submitBtn.disabled = true;
+      btn.disabled = true;
       feedback.className = "feedback";
       feedback.textContent = "Verifying...";
 
       try {
-        const storedHash = await fetchStoredAdminHash();
-        if (!storedHash) {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        if (cred.user.uid !== ADMIN_UID) {
+          await signOut(auth);
           feedback.className = "feedback err";
-          feedback.textContent = "Admin password is not configured in database yet.";
+          feedback.textContent = "This account is not authorized as admin.";
           return;
         }
-
-        const inputHash = await sha256Hex(inputVal);
-        if (inputHash === storedHash) {
-          localStorage.setItem(ADMIN_STORAGE_KEY, "true");
-          syncAdminUI();
-          feedback.className = "feedback ok";
-          feedback.textContent = "Admin unlocked.";
-          setTimeout(() => {
-            closeModalById("adminAuthBackdrop");
-            openAdminOptionsModal();
-          }, 500);
-        } else {
-          feedback.className = "feedback err";
-          feedback.textContent = "Invalid admin password.";
-        }
+        feedback.className = "feedback ok";
+        feedback.textContent = "Admin unlocked.";
+        setTimeout(() => {
+          closeModalById("adminAuthBackdrop");
+          openAdminOptionsModal();
+        }, 400);
       } catch (err) {
         console.error(err);
         feedback.className = "feedback err";
-        feedback.textContent = "Could not verify password.";
+        feedback.textContent = "Invalid credentials.";
       } finally {
-        submitBtn.disabled = false;
+        btn.disabled = false;
       }
     });
 
     function buildWebhookPayload(type, macro, imageUrlOverride) {
-      const config = {
-        pending: { title: `${STATUS_EMOJIS.pending} Submitted macro`, color: 0xf59e0b },
-        accepted: { title: `${STATUS_EMOJIS.accepted} Accepted macro`, color: 0x22c55e },
-        rejected: { title: `${STATUS_EMOJIS.rejected} Rejected macro`, color: 0xef4444 }
+      const statusEmoji = {
+        pending: getEmojiTag("webhook_submitted", FALLBACK_STATUS_EMOJIS.pending),
+        accepted: getEmojiTag("webhook_accepted", FALLBACK_STATUS_EMOJIS.accepted),
+        rejected: getEmojiTag("webhook_rejected", FALLBACK_STATUS_EMOJIS.rejected)
       }[type];
 
+      const titles = {
+        pending: `${statusEmoji} Submitted macro`,
+        accepted: `${statusEmoji} Accepted macro`,
+        rejected: `${statusEmoji} Rejected macro`
+      };
+      const colors = { pending: 0xf59e0b, accepted: 0x22c55e, rejected: 0xef4444 };
       const roleId = WEBHOOK_ROLE_IDS[type];
       const embedImageUrl = normalizeHttpUrl(imageUrlOverride || macro.imageUrl) || DEFAULT_THUMB;
-      const macroLine = formatMacroLine(macro.bot);
-      const statusLine = formatStatusLine(macro.status);
 
       return {
         content: roleId ? `<@&${roleId}>` : undefined,
         allowed_mentions: roleId ? { roles: [roleId] } : undefined,
-        embeds: [
-          {
-            title: config.title,
-            color: config.color,
-            description:
-              `**${macro.name}** • Level by **${macro.creator}** • Macro by **${macro.macroCreator}**\n` +
-              `ID: \`${macro.levelId}\` • GD \`${macro.version}\` • CBF: \`${macro.cbf ? "Yes" : "No"}\`\n` +
-              `Uploaded by: **${macro.uploader}**\n\n` +
-              `Macro:\n${macroLine}\n\n` +
-              `Status:\n${statusLine}\n\n` +
-              `Download: ${macro.url}`,
-            image: { url: embedImageUrl },
-            timestamp: new Date().toISOString()
-          }
-        ]
+        embeds: [{
+          title: titles[type],
+          color: colors[type],
+          description:
+            `**${macro.name}** • Level by **${macro.creator}** • Macro by **${macro.macroCreator}**\n` +
+            `ID: \`${macro.levelId}\` • GD \`${macro.version}\` • CBF: \`${macro.cbf ? "Yes" : "No"}\`\n` +
+            `Uploaded by: **${macro.uploader}**\n\n` +
+            `Macro:\n${formatMacroLine(macro.bot)}\n\n` +
+            `Status:\n${formatStatusLine(macro.status)}\n\n` +
+            `Download: ${macro.url}`,
+          image: { url: embedImageUrl },
+          timestamp: new Date().toISOString()
+        }]
       };
     }
 
-    async function warmUpImageUrl(url) {
-      const clean = normalizeHttpUrl(url);
-      if (!clean) return false;
-      return new Promise((resolve) => {
-        const img = new Image();
-        const timer = setTimeout(() => resolve(false), 3500);
-        img.onload = () => {
-          clearTimeout(timer);
-          resolve(true);
-        };
-        img.onerror = () => {
-          clearTimeout(timer);
-          resolve(false);
-        };
-        img.src = clean;
-      });
-    }
-
-    async function postWebhookWithRetry(url, payload, maxAttempts = 4) {
-      const delays = [0, 1500, 3000, 6000];
-      let lastStatus = 0;
-      let lastText = "";
-
-      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-        if (delays[attempt] > 0) {
-          await new Promise((r) => setTimeout(r, delays[attempt]));
-        }
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) return res;
-        lastStatus = res.status;
-        lastText = await res.text().catch(() => "");
-        if (res.status !== 429 && res.status < 500) break;
-      }
-
-      throw new Error(`Webhook failed (${lastStatus}): ${lastText}`);
-    }
-
     async function sendWebhookEmbed(type, macro) {
-      const url = DISCORD_WEBHOOKS[type];
-      if (!url) throw new Error("Missing webhook URL");
-
-      const cleanImageUrl = normalizeHttpUrl(macro.imageUrl) || DEFAULT_THUMB;
-      await warmUpImageUrl(cleanImageUrl);
-
-      const payload = buildWebhookPayload(type, macro, cleanImageUrl);
-
-      try {
-        await postWebhookWithRetry(url, payload, 4);
-        return { imageDropped: false };
-      } catch (err) {
-        console.warn("Discord webhook retry failed with image, fallback without image:", err);
-        const payloadWithoutImage = {
-          ...payload,
-          embeds: [{ ...payload.embeds[0], image: undefined }]
-        };
-        await postWebhookWithRetry(url, payloadWithoutImage, 2);
-        return { imageDropped: true };
-      }
-    }
-
-    async function deletePendingFromAllDatabases(macro) {
-      const encodedId = encodeURIComponent(macro.id);
-      const targets = new Set([
-        ...(macro.dbBaseUrl ? [macro.dbBaseUrl] : []),
-        ...FIREBASE_DB_URLS
-      ]);
-
-      const results = await Promise.allSettled(
-        Array.from(targets).map(async (baseUrl) => {
-          const res = await fetch(`${baseUrl}/pending_macros/${encodedId}.json`, {
-            method: "DELETE"
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status} on ${baseUrl}`);
-        })
-      );
-
-      const anySuccess = results.some((r) => r.status === "fulfilled");
-      if (!anySuccess) {
-        throw new Error("Failed to delete pending macro from all databases");
-      }
+      const url = adminSettings?.webhooks?.[type];
+      if (!url) return { imageDropped: false };
+      const payload = buildWebhookPayload(type, macro, macro.imageUrl);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`Webhook HTTP ${res.status}`);
+      return { imageDropped: false };
     }
 
     async function loadMacros() {
-      const startedAt = performance.now();
       try {
-        const results = await Promise.allSettled(
-          FIREBASE_DB_URLS.map(async (baseUrl) => {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 7000);
-            try {
-              const res = await fetch(`${baseUrl}/macros.json`, { signal: controller.signal });
-              clearTimeout(timeoutId);
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              const data = await res.json();
-              return { entries: mapFirebaseEntries(data, baseUrl), baseUrl };
-            } catch (err) {
-              clearTimeout(timeoutId);
-              throw err;
-            }
-          })
-        );
+        const [macrosRes, downloadsRes] = await Promise.all([
+          fetch(`${PRIMARY_DB_URL}/macros.json`),
+          fetch(`${DOWNLOADS_DB_URL}/downloads.json`).catch(() => null)
+        ]);
+        if (!macrosRes.ok) throw new Error(`HTTP ${macrosRes.status}`);
+        const macrosData = await macrosRes.json();
+        const downloadsData = downloadsRes && downloadsRes.ok ? await downloadsRes.json() : {};
 
-        const fulfilled = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
-        if (fulfilled.length === 0) {
-          throw new Error("All Firebase databases unreachable");
-        }
-
-        const mergedByKey = new Map();
-        fulfilled.forEach(({ entries }) => {
-          entries.forEach((m) => {
-            const dedupeKey = `${m.levelId}::${m.name}::${m.bot}::${m.url}`;
-            const existing = mergedByKey.get(dedupeKey);
-            if (!existing) {
-              mergedByKey.set(dedupeKey, m);
-            } else if (m.downloads > existing.downloads) {
-              mergedByKey.set(dedupeKey, { ...existing, downloads: m.downloads });
-            }
-          });
-        });
-
-        allMacros = Array.from(mergedByKey.values());
-
+        allMacros = mapFirebaseEntries(macrosData, downloadsData || {});
         dbDot.classList.remove("warn");
         dbDot.classList.add("online");
-        const primaryOk = fulfilled.some((f) => f.baseUrl === FIREBASE_DB_URLS[0]);
-        dbStatusText.textContent = primaryOk ? "Online" : "Backup Online";
-
-        if (performance.now() - startedAt > 4500) {
-          showMiniToast("Servers are a bit slow right now. Please wait a few minutes if things feel laggy.", 6500);
-        }
-
+        dbStatusText.textContent = "Online";
         renderMacros();
       } catch (err) {
         console.error(err);
@@ -1883,14 +1027,7 @@
         dbDot.classList.add("warn");
         dbStatusText.textContent = "Degraded";
         countText.textContent = "0 macros";
-        showMiniToast("Servers are a bit broken right now. Please wait a few minutes and try again.", 6500);
-        macroGrid.innerHTML = `
-          <div class="state-box">
-            <h3>Could not load macros</h3>
-            <p>Servers may be overloaded or unreachable. Please wait a few minutes and retry.</p>
-            <button class="btn" type="button" onclick="loadMacros()">Retry</button>
-          </div>
-        `;
+        macroGrid.innerHTML = `<div class="state-box"><h3>Could not load macros</h3><p>Please retry in a moment.</p></div>`;
       }
     }
 
@@ -1924,96 +1061,60 @@
             m.bot.toLowerCase().includes(query) ||
             m.status.toLowerCase().includes(query) ||
             m.uploader.toLowerCase().includes(query);
-
-          const matchesFormat =
-            currentFilter === "all" || normalizeFormat(m.bot) === normalizeFormat(currentFilter);
-
+          const matchesFormat = currentFilter === "all" || normalizeFormat(m.bot) === normalizeFormat(currentFilter);
           const matchesCbf = !cbfEnabled || m.cbf;
-
           return matchesQuery && matchesFormat && matchesCbf;
         })
       );
 
-      const sortLabel = currentSort === "popular" ? "Popular" : "Recent";
-      const activeFilterLabel = currentFilter === "all" ? "All" : currentFilter;
-      const cbfSuffix = cbfEnabled ? " + CBF" : "";
-      const editSuffix = showEditButtons ? " • Edit Mode" : "";
-      countText.textContent = `${filtered.length} ${filtered.length === 1 ? "macro" : "macros"} found (${sortLabel} • ${activeFilterLabel}${cbfSuffix}${editSuffix})`;
+      countText.textContent = `${filtered.length} ${filtered.length === 1 ? "macro" : "macros"} found`;
 
-      if (allMacros.length === 0) {
-        macroGrid.innerHTML = `
-          <div class="state-box">
-            <h3>No macros uploaded yet</h3>
-            <p>Click the floating button in the bottom-right corner to submit a macro.</p>
-            <button class="btn btn-primary" type="button" onclick="handleSubmitButtonClick()">Submit Macro</button>
-          </div>
-        `;
+      if (!filtered.length) {
+        macroGrid.innerHTML = `<div class="state-box"><h3>No macros found</h3><p>Try adjusting your search or filters.</p></div>`;
         return;
       }
 
-      if (filtered.length === 0) {
-        macroGrid.innerHTML = `
-          <div class="state-box">
-            <h3>No matches found</h3>
-            <p>Try adjusting your search, sort, format, or CBF toggle.</p>
-          </div>
-        `;
-        return;
-      }
-
-      macroGrid.innerHTML = filtered.map((m) => {
-        const compositeKey = `${m.dbBaseUrl}::${m.id}`;
-        return `
-          <article class="card">
-            <img class="card-thumb" src="${escapeHtml(m.imageUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.src='${DEFAULT_THUMB}'" />
-            <div class="card-body">
-              <div>
-                <div class="card-top">
-                  <div>
-                    <h3>${escapeHtml(m.name)}</h3>
-                    <div class="creator">Level by ${escapeHtml(m.creator)} • Macro by ${escapeHtml(m.macroCreator)}</div>
-                  </div>
-                  <span class="format-tag">${escapeHtml(m.bot)}</span>
+      macroGrid.innerHTML = filtered.map((m) => `
+        <article class="card">
+          <img class="card-thumb" src="${escapeHtml(m.imageUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.src='${DEFAULT_THUMB}'" />
+          <div class="card-body">
+            <div>
+              <div class="card-top">
+                <div>
+                  <h3>${escapeHtml(m.name)}</h3>
+                  <div class="creator">Level by ${escapeHtml(m.creator)} • Macro by ${escapeHtml(m.macroCreator)}</div>
                 </div>
-                <div class="meta" style="margin-top: 14px;">
-                  <span>ID: ${escapeHtml(m.levelId)}</span>
-                  <span>${escapeHtml(m.status)}</span>
-                  <span>GD ${escapeHtml(m.version)}</span>
-                  <span>Downloads: ${Number(m.downloads || 0)}</span>
-                  ${m.cbf ? `<span style="color:#ffffff;border-color:#4b5563;">CBF</span>` : ""}
-                </div>
+                <span class="format-tag">${escapeHtml(m.bot)}</span>
               </div>
-              <div class="card-footer">
-                <span class="uploader">Uploaded by ${escapeHtml(m.uploader)}</span>
-                <div class="card-actions">
-                  ${
-                    m.url
-                      ? `<button class="btn btn-primary" type="button" onclick="triggerMacroDownload('${escapeHtml(compositeKey)}')" style="padding:7px 14px;font-size:13px;">Download</button>`
-                      : `<button class="btn" disabled style="padding:7px 14px;font-size:13px;cursor:not-allowed;">No Link</button>`
-                  }
-                  ${
-                    showEditButtons
-                      ? `<button class="btn" type="button" onclick="openEditMacroModal('${escapeHtml(compositeKey)}')" style="padding:7px 12px;font-size:13px;">Edit</button>`
-                      : ""
-                  }
-                </div>
+              <div class="meta" style="margin-top: 14px;">
+                <span>ID: ${escapeHtml(m.levelId)}</span>
+                <span>${escapeHtml(m.status)}</span>
+                <span>GD ${escapeHtml(m.version)}</span>
+                <span>Downloads: ${Number(m.downloads || 0)}</span>
+                ${m.cbf ? `<span style="color:#ffffff;border-color:#4b5563;">CBF</span>` : ""}
               </div>
             </div>
-          </article>
-        `;
-      }).join("");
+            <div class="card-footer">
+              <span class="uploader">Uploaded by ${escapeHtml(m.uploader)}</span>
+              <div class="card-actions">
+                ${m.url ? `<button class="btn btn-primary" type="button" onclick="triggerMacroDownload('${escapeHtml(m.id)}')" style="padding:7px 14px;font-size:13px;">Download</button>` : ""}
+                ${showEditButtons ? `<button class="btn" type="button" onclick="openEditMacroModal('${escapeHtml(m.id)}')" style="padding:7px 12px;font-size:13px;">Edit</button>` : ""}
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
     }
 
-    function findPublishedMacro(compositeKey) {
-      return allMacros.find((m) => `${m.dbBaseUrl}::${m.id}` === compositeKey) || null;
+    function findPublishedMacro(id) {
+      return allMacros.find((m) => m.id === id) || null;
     }
 
-    function openEditMacroModal(compositeKey) {
+    function openEditMacroModal(id) {
       if (!isAdmin() || !editModeEnabled) return;
-      const macro = findPublishedMacro(compositeKey);
+      const macro = findPublishedMacro(id);
       if (!macro) return;
       editingMacro = macro;
-
       document.getElementById("editLevelName").value = macro.name;
       document.getElementById("editLevelId").value = macro.levelId;
       document.getElementById("editCreatorName").value = macro.creator;
@@ -2026,7 +1127,6 @@
       document.getElementById("editImageUrl").value = macro.imageUrl;
       document.getElementById("editDownloadUrl").value = macro.url;
       document.getElementById("editUsesCbf").checked = Boolean(macro.cbf);
-      document.getElementById("editFeedback").className = "feedback";
       document.getElementById("editFeedback").textContent = "";
       document.getElementById("editMacroBackdrop").classList.add("open");
     }
@@ -2034,207 +1134,141 @@
     document.getElementById("editMacroForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isAdmin() || !editingMacro) return;
-
       const feedback = document.getElementById("editFeedback");
       const btn = document.getElementById("saveEditMacroBtn");
-      feedback.className = "feedback";
-      feedback.textContent = "";
-
-      const name = document.getElementById("editLevelName").value.trim();
-      const levelId = document.getElementById("editLevelId").value.trim();
-      const creator = document.getElementById("editCreatorName").value.trim();
-      const macroCreator = document.getElementById("editMacroCreatorName").value.trim();
-      const uploader = document.getElementById("editUploaderName").value.trim();
-      const bot = document.getElementById("editBotName").value.trim();
-      const status = normalizeStatus(document.getElementById("editMacroStatus").value);
-      const version = document.getElementById("editGdVersion").value.trim();
-      const downloads = Math.max(0, Number(document.getElementById("editDownloads").value) || 0);
-      const imageUrl = normalizeHttpUrl(document.getElementById("editImageUrl").value);
-      const url = normalizeHttpUrl(document.getElementById("editDownloadUrl").value);
-      const cbf = document.getElementById("editUsesCbf").checked;
-
-      if (!name || !levelId || !creator || !macroCreator || !uploader || !version) {
-        feedback.className = "feedback err";
-        feedback.textContent = "Please fill out all required fields.";
-        return;
-      }
-
-      if (!bot || !status) {
-        feedback.className = "feedback err";
-        feedback.textContent = "You haven't selected an option for Format or Status.";
-        return;
-      }
-
-      if (!imageUrl || !url) {
-        feedback.className = "feedback err";
-        feedback.textContent = "Please enter valid http/https links for image and download.";
-        return;
-      }
-
+      const downloadsVal = Math.max(0, Number(document.getElementById("editDownloads").value) || 0);
       const updatedPayload = {
-        name,
-        levelId,
-        creator,
-        macroCreator,
-        uploader,
-        bot,
-        status,
-        version,
-        downloads,
-        imageUrl,
-        url,
-        cbf,
+        name: document.getElementById("editLevelName").value.trim(),
+        levelId: document.getElementById("editLevelId").value.trim(),
+        creator: document.getElementById("editCreatorName").value.trim(),
+        macroCreator: document.getElementById("editMacroCreatorName").value.trim(),
+        uploader: document.getElementById("editUploaderName").value.trim(),
+        bot: document.getElementById("editBotName").value.trim(),
+        status: normalizeStatus(document.getElementById("editMacroStatus").value),
+        version: document.getElementById("editGdVersion").value.trim(),
+        imageUrl: normalizeHttpUrl(document.getElementById("editImageUrl").value),
+        url: normalizeHttpUrl(document.getElementById("editDownloadUrl").value),
+        cbf: document.getElementById("editUsesCbf").checked,
         createdAt: editingMacro.createdAt || Date.now()
       };
 
       btn.disabled = true;
       btn.textContent = "Saving...";
-
       try {
-        const targetBase = editingMacro.dbBaseUrl || FIREBASE_DB_URLS[0];
-        const res = await fetch(
-          `${targetBase}/macros/${encodeURIComponent(editingMacro.id)}.json`,
-          {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(updatedPayload)
-          }
-        );
+        const token = await getIdTokenOrThrow();
+        const res = await fetch(`${PRIMARY_DB_URL}/macros/${encodeURIComponent(editingMacro.id)}.json?auth=${encodeURIComponent(token)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedPayload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
+        // Solo envía el contador a la base secundaria libre (sin auth)
+        await fetch(`${DOWNLOADS_DB_URL}/downloads/${encodeURIComponent(editingMacro.id)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(downloadsVal)
+        }).catch(() => {});
 
-        Object.assign(editingMacro, updatedPayload);
+        Object.assign(editingMacro, updatedPayload, { downloads: downloadsVal });
         renderMacros();
-
         feedback.className = "feedback ok";
-        feedback.textContent = "Macro updated in Firebase.";
-        setTimeout(() => {
-          closeModalById("editMacroBackdrop");
-          editingMacro = null;
-        }, 650);
+        feedback.textContent = "Macro updated.";
+        setTimeout(() => { closeModalById("editMacroBackdrop"); editingMacro = null; }, 600);
       } catch (err) {
         console.error(err);
         feedback.className = "feedback err";
-        feedback.textContent = "Failed to update macro. Please try again.";
+        feedback.textContent = "Failed to update macro.";
       } finally {
         btn.disabled = false;
         btn.textContent = "Save Changes";
       }
     });
 
-    async function incrementMacroPopularity(macro) {
-      const nextCount = (Number(macro.downloads) || 0) + 1;
-      macro.downloads = nextCount;
-      renderMacros();
-
-      const targetBase = macro.dbBaseUrl || FIREBASE_DB_URLS[0];
-      const requests = FIREBASE_DB_URLS.map((baseUrl) => {
-        const pathId = baseUrl === targetBase ? macro.id : null;
-        if (!pathId) return Promise.resolve();
-        return fetch(`${baseUrl}/macros/${encodeURIComponent(pathId)}/downloads.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(nextCount)
-        }).catch(() => {});
-      });
-
-      await Promise.allSettled(requests);
-    }
-
-    async function triggerMacroDownload(compositeKey) {
-      const macro = findPublishedMacro(compositeKey);
+    async function triggerMacroDownload(id) {
+      const macro = findPublishedMacro(id);
       if (!macro || !macro.url) return;
 
       window.open(macro.url, "_blank", "noopener,noreferrer");
-      await incrementMacroPopularity(macro);
+
+      // Base secundaria pública: sin auth ni API
+      const endpoint = `${DOWNLOADS_DB_URL}/downloads/${encodeURIComponent(macro.id)}.json`;
+      let nextCount = (Number(macro.downloads) || 0) + 1;
+
+      try {
+        const currentRes = await fetch(endpoint);
+        if (currentRes.ok) {
+          const currentVal = Number(await currentRes.json());
+          if (Number.isFinite(currentVal)) nextCount = currentVal + 1;
+        }
+        const putRes = await fetch(endpoint, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nextCount)
+        });
+        if (putRes.ok) {
+          macro.downloads = nextCount;
+          renderMacros();
+        }
+      } catch (_) {
+        macro.downloads = nextCount;
+        renderMacros();
+      }
     }
 
-    document.getElementById("submitMacroForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    function handleSubmitButtonClick() {
       const remaining = getRemainingCooldownMs();
       if (remaining > 0) {
         showMiniToast(`Please wait ${formatRemainingTime(remaining)} before submitting another macro.`);
         return;
       }
+      document.getElementById("submitFeedback").textContent = "";
+      document.getElementById("submitModalBackdrop").classList.add("open");
+    }
 
+    document.getElementById("submitMacroForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const feedback = document.getElementById("submitFeedback");
       const btn = document.getElementById("submitMacroBtn");
-      feedback.className = "feedback";
-      feedback.textContent = "";
-
-      const name = document.getElementById("levelName").value.trim();
-      const levelId = document.getElementById("levelId").value.trim();
-      const creator = document.getElementById("creatorName").value.trim();
-      const macroCreator = document.getElementById("macroCreatorName").value.trim();
-      const uploader = document.getElementById("uploaderName").value.trim();
-      const bot = document.getElementById("botName").value.trim();
-      const status = normalizeStatus(document.getElementById("macroStatus").value);
-      const version = document.getElementById("gdVersion").value.trim();
-      const imageUrl = normalizeHttpUrl(document.getElementById("imageUrl").value);
-      const downloadUrl = normalizeHttpUrl(document.getElementById("downloadUrl").value);
-
-      if (!name || !levelId || !creator || !macroCreator || !uploader || !version) {
-        feedback.className = "feedback err";
-        feedback.textContent = "Please fill out all required fields.";
-        return;
-      }
-
-      if (!bot || !status) {
-        feedback.className = "feedback err";
-        feedback.textContent = "You haven't selected anything in the required dropdown fields (Format / Status).";
-        return;
-      }
-
-      if (!imageUrl || !downloadUrl) {
-        feedback.className = "feedback err";
-        feedback.textContent = "Please enter valid http/https links for image and download.";
-        return;
-      }
-
       const macro = {
-        name,
-        levelId,
-        creator,
-        macroCreator,
-        bot,
-        status,
-        version,
-        uploader,
-        imageUrl,
-        url: downloadUrl,
+        name: document.getElementById("levelName").value.trim(),
+        levelId: document.getElementById("levelId").value.trim(),
+        creator: document.getElementById("creatorName").value.trim(),
+        macroCreator: document.getElementById("macroCreatorName").value.trim(),
+        bot: document.getElementById("botName").value.trim(),
+        status: normalizeStatus(document.getElementById("macroStatus").value),
+        version: document.getElementById("gdVersion").value.trim(),
+        uploader: document.getElementById("uploaderName").value.trim(),
+        imageUrl: normalizeHttpUrl(document.getElementById("imageUrl").value),
+        url: normalizeHttpUrl(document.getElementById("downloadUrl").value),
         cbf: document.getElementById("usesCbf").checked,
-        downloads: 0,
         createdAt: Date.now()
       };
 
+      if (!macro.name || !macro.levelId || !macro.bot || !macro.status || !macro.imageUrl || !macro.url) {
+        feedback.className = "feedback err";
+        feedback.textContent = "Please complete all required fields with valid URLs.";
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = "Submitting...";
-
       try {
-        const webhookResult = await sendWebhookEmbed("pending", macro);
-
-        await fetchWithFallback("/pending_macros.json", {
+        const res = await fetch(`${PRIMARY_DB_URL}/pending_macros.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(macro)
         });
-
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         startSubmitCooldown();
         feedback.className = "feedback ok";
-        feedback.textContent = webhookResult?.imageDropped
-          ? "Macro submitted, but Discord rejected the image URL."
-          : "Macro submitted to pending review.";
+        feedback.textContent = "Macro submitted to pending review.";
         e.target.reset();
-        setTimeout(() => {
-          closeModalById("submitModalBackdrop");
-          feedback.textContent = "";
-        }, 1500);
+        setTimeout(() => closeModalById("submitModalBackdrop"), 1200);
       } catch (err) {
         console.error(err);
         feedback.className = "feedback err";
-        feedback.textContent = "Failed to submit macro. Servers may be busy, please wait a few minutes.";
+        feedback.textContent = "Failed to submit macro.";
       } finally {
         btn.disabled = false;
         btn.textContent = "Send to Submitted Macros";
@@ -2255,57 +1289,38 @@
       document.getElementById("pendingListBackdrop").classList.add("open");
 
       try {
-        const results = await Promise.allSettled(
-          FIREBASE_DB_URLS.map(async (baseUrl) => {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 7000);
-            try {
-              const res = await fetch(`${baseUrl}/pending_macros.json`, { signal: controller.signal });
-              clearTimeout(timeoutId);
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              const data = await res.json();
-              return mapFirebaseEntries(data, baseUrl);
-            } catch (err) {
-              clearTimeout(timeoutId);
-              throw err;
-            }
-          })
-        );
-
-        const fulfilled = results.filter((r) => r.status === "fulfilled").flatMap((r) => r.value);
-        pendingMacros = fulfilled.sort((a, b) => b.createdAt - a.createdAt);
-
-        if (pendingMacros.length === 0) {
+        const token = await getIdTokenOrThrow();
+        const res = await fetch(`${PRIMARY_DB_URL}/pending_macros.json?auth=${encodeURIComponent(token)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        pendingMacros = mapFirebaseEntries(data).sort((a, b) => b.createdAt - a.createdAt);
+        if (!pendingMacros.length) {
           container.innerHTML = `<p class="uploader">No pending macros.</p>`;
           return;
         }
-
         container.innerHTML = pendingMacros.map((m) => `
-          <button class="pending-item" type="button" onclick="openPendingDetail('${escapeHtml(m.dbBaseUrl)}::${escapeHtml(m.id)}')">
+          <button class="pending-item" type="button" onclick="openPendingDetail('${escapeHtml(m.id)}')">
             <div>
               <strong>${escapeHtml(m.name)}</strong>
-              <small>ID: ${escapeHtml(m.levelId)} • ${escapeHtml(m.bot)} • ${escapeHtml(m.status)} • by ${escapeHtml(m.uploader)}</small>
+              <small>ID: ${escapeHtml(m.levelId)} • ${escapeHtml(m.bot)} • by ${escapeHtml(m.uploader)}</small>
             </div>
             <span>View</span>
           </button>
         `).join("");
       } catch (err) {
         console.error(err);
-        showMiniToast("Servers are a bit broken right now. Please wait a few minutes and try again.", 6500);
         container.innerHTML = `<p class="feedback err">Could not load pending macros.</p>`;
       }
     }
 
-    function openPendingDetail(compositeKey) {
-      const macro = pendingMacros.find((m) => `${m.dbBaseUrl}::${m.id}` === compositeKey);
+    function openPendingDetail(id) {
+      const macro = pendingMacros.find((m) => m.id === id);
       if (!macro) return;
       selectedPendingMacro = macro;
-
       document.getElementById("detailTitle").textContent = macro.name;
       const img = document.getElementById("detailImage");
       img.src = macro.imageUrl;
       img.onerror = () => { img.src = DEFAULT_THUMB; };
-
       document.getElementById("detailRows").innerHTML = `
         <div><strong>ID:</strong> ${escapeHtml(macro.levelId)}</div>
         <div><strong>Level Creator:</strong> ${escapeHtml(macro.creator)}</div>
@@ -2314,12 +1329,9 @@
         <div><strong>Status:</strong> ${escapeHtml(macro.status)}</div>
         <div><strong>GD Version:</strong> ${escapeHtml(macro.version)}</div>
         <div><strong>Uploaded By:</strong> ${escapeHtml(macro.uploader)}</div>
-        <div><strong>Downloads:</strong> ${Number(macro.downloads || 0)}</div>
         <div><strong>CBF:</strong> ${macro.cbf ? "Yes" : "No"}</div>
       `;
-
-      const dl = document.getElementById("detailDownloadLink");
-      dl.href = macro.url || "#";
+      document.getElementById("detailDownloadLink").href = macro.url || "#";
       document.getElementById("detailFeedback").textContent = "";
       document.getElementById("pendingDetailBackdrop").classList.add("open");
     }
@@ -2327,39 +1339,26 @@
     function askReviewConfirm(type) {
       if (!selectedPendingMacro) return;
       pendingDecisionType = type;
-
-      const labels = {
-        accepted: "accept and publish",
-        rejected: "reject",
-        ignored: "ignore and permanently remove from pending (no webhook)"
-      };
-
       document.getElementById("confirmTitle").textContent = "Confirm Action";
-      document.getElementById("confirmText").textContent =
-        `Are you sure you want to ${labels[type] || type} "${selectedPendingMacro.name}"?`;
-
-      const confirmBtn = document.getElementById("confirmActionBtn");
-      confirmBtn.onclick = executeReviewDecision;
+      document.getElementById("confirmText").textContent = `Confirm "${type}" for "${selectedPendingMacro.name}"?`;
+      document.getElementById("confirmActionBtn").onclick = executeReviewDecision;
       document.getElementById("confirmReviewBackdrop").classList.add("open");
     }
 
     async function executeReviewDecision() {
-      if (!selectedPendingMacro || !pendingDecisionType) return;
+      if (!isAdmin() || !selectedPendingMacro || !pendingDecisionType) return;
       const macro = selectedPendingMacro;
       const type = pendingDecisionType;
       const confirmBtn = document.getElementById("confirmActionBtn");
-      const feedback = document.getElementById("detailFeedback");
-
       confirmBtn.disabled = true;
       confirmBtn.textContent = "Processing...";
-
       try {
+        const token = await getIdTokenOrThrow();
         if (type !== "ignored") {
-          await sendWebhookEmbed(type, macro);
+          await sendWebhookEmbed(type, macro).catch(() => {});
         }
-
         if (type === "accepted") {
-          await fetchWithFallback("/macros.json", {
+          const postRes = await fetch(`${PRIMARY_DB_URL}/macros.json?auth=${encodeURIComponent(token)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -2374,34 +1373,35 @@
               imageUrl: macro.imageUrl,
               url: macro.url,
               cbf: macro.cbf,
-              downloads: Number(macro.downloads) || 0,
               createdAt: Date.now()
             })
           });
+          if (postRes.ok) {
+            const created = await postRes.json();
+            if (created?.name) {
+              await fetch(`${DOWNLOADS_DB_URL}/downloads/${encodeURIComponent(created.name)}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(0)
+              }).catch(() => {});
+            }
+          }
         }
-
-        await deletePendingFromAllDatabases(macro);
-
+        await fetch(`${PRIMARY_DB_URL}/pending_macros/${encodeURIComponent(macro.id)}.json?auth=${encodeURIComponent(token)}`, {
+          method: "DELETE"
+        });
         closeModalById("confirmReviewBackdrop");
         closeModalById("pendingDetailBackdrop");
         await openPendingListModal();
-        if (type === "accepted") {
-          await loadMacros();
-        }
+        if (type === "accepted") await loadMacros();
       } catch (err) {
         console.error(err);
-        feedback.className = "feedback err";
-        feedback.textContent = "Action failed. Try again.";
+        document.getElementById("detailFeedback").textContent = "Action failed.";
         closeModalById("confirmReviewBackdrop");
       } finally {
         confirmBtn.disabled = false;
         confirmBtn.textContent = "Confirm";
       }
-    }
-
-    function openSubmitModal() {
-      document.getElementById("submitFeedback").textContent = "";
-      document.getElementById("submitModalBackdrop").classList.add("open");
     }
 
     function openInfoModal(title, message) {
@@ -2410,15 +1410,25 @@
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
-    function closeModalById(id) {
-      document.getElementById(id).classList.remove("open");
-    }
+    function closeModalById(id) { document.getElementById(id).classList.remove("open"); }
+    function closeBackdrop(event, id) { if (event && event.target.id === id) closeModalById(id); }
 
-    function closeBackdrop(event, id) {
-      if (event && event.target.id === id) {
-        closeModalById(id);
-      }
-    }
+    Object.assign(window, {
+      handleDiscordButton,
+      openAdminOptionsModal,
+      toggleCbfFilter,
+      handleSubmitButtonClick,
+      openPendingListModal,
+      toggleEditMode,
+      openDiscordLinkModal,
+      logoutAdmin,
+      closeModalById,
+      closeBackdrop,
+      triggerMacroDownload,
+      openEditMacroModal,
+      openPendingDetail,
+      askReviewConfirm
+    });
 
     document.getElementById("sortBar").addEventListener("click", (e) => {
       const chip = e.target.closest(".chip");
@@ -2440,8 +1450,14 @@
 
     searchInput.addEventListener("input", renderMacros);
 
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user && user.uid === ADMIN_UID ? user : null;
+      await loadAdminSettings();
+      syncAdminUI();
+      renderMacros();
+    });
+
     syncAdminUI();
-    loadDiscordLink();
     loadMacros();
   </script>
 </body>
