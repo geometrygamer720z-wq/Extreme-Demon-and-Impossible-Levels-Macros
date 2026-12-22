@@ -879,7 +879,7 @@
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.3-4.3"></path>
         </svg>
-        <input type="text" id="searchInput" placeholder="Search by level name, ID, level creator, macro creator, or format..." />
+        <input type="text" id="searchInput" placeholder="Search by level name, ID, level creator, macro creator, status, or format..." />
       </div>
       <div class="filters-wrap">
         <div class="sort-group" id="sortBar" aria-label="Sort macros">
@@ -942,7 +942,7 @@
         <button class="close-btn" type="button" onclick="closeModalById('submitModalBackdrop')" aria-label="Close">&times;</button>
       </div>
 
-      <form class="form-grid" id="submitMacroForm">
+      <form class="form-grid" id="submitMacroForm" novalidate>
         <div class="field">
           <label for="levelName">Level Name</label>
           <input type="text" id="levelName" name="levelName" required placeholder="e.g. TON 618" />
@@ -974,6 +974,7 @@
           <div class="field">
             <label for="botName">Format</label>
             <select id="botName" name="botName" required>
+              <option value="" selected disabled>Unselected</option>
               <option value=".Slc">.Slc</option>
               <option value=".Gdr">.Gdr</option>
               <option value=".Gdr2">.Gdr2</option>
@@ -982,9 +983,19 @@
             </select>
           </div>
           <div class="field">
-            <label for="gdVersion">GD Version</label>
-            <input type="text" id="gdVersion" name="gdVersion" required placeholder="e.g. 2.2" />
+            <label for="macroStatus">Status</label>
+            <select id="macroStatus" name="macroStatus" required>
+              <option value="" selected disabled>Unselected</option>
+              <option value="Verified">Verified</option>
+              <option value="Impossible">Impossible</option>
+              <option value="Unverified">Unverified</option>
+            </select>
           </div>
+        </div>
+
+        <div class="field">
+          <label for="gdVersion">GD Version</label>
+          <input type="text" id="gdVersion" name="gdVersion" required placeholder="e.g. 2.2" />
         </div>
 
         <div class="field">
@@ -1010,6 +1021,97 @@
         To host images, use <a href="https://catbox.moe" target="_blank" rel="noopener noreferrer">catbox.moe</a>.
         To host macro files, use <a href="https://www.mediafire.com" target="_blank" rel="noopener noreferrer">mediafire.com</a>.
       </div>
+    </div>
+  </div>
+
+  <!-- Admin Edit Macro Modal (Firebase only, no webhook) -->
+  <div class="modal-backdrop top-layer" id="editMacroBackdrop" onclick="closeBackdrop(event, 'editMacroBackdrop')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Macro</h3>
+        <button class="close-btn" type="button" onclick="closeModalById('editMacroBackdrop')" aria-label="Close">&times;</button>
+      </div>
+
+      <form class="form-grid" id="editMacroForm" novalidate>
+        <div class="field">
+          <label for="editLevelName">Level Name</label>
+          <input type="text" id="editLevelName" name="editLevelName" required />
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="editLevelId">Level ID</label>
+            <input type="text" id="editLevelId" name="editLevelId" required />
+          </div>
+          <div class="field">
+            <label for="editCreatorName">Level Creator</label>
+            <input type="text" id="editCreatorName" name="editCreatorName" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="editMacroCreatorName">Macro Creator</label>
+            <input type="text" id="editMacroCreatorName" name="editMacroCreatorName" required />
+          </div>
+          <div class="field">
+            <label for="editUploaderName">Uploaded By</label>
+            <input type="text" id="editUploaderName" name="editUploaderName" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="editBotName">Format</label>
+            <select id="editBotName" name="editBotName" required>
+              <option value="" disabled>Unselected</option>
+              <option value=".Slc">.Slc</option>
+              <option value=".Gdr">.Gdr</option>
+              <option value=".Gdr2">.Gdr2</option>
+              <option value=".Cml">.Cml</option>
+              <option value=".Ttr">.Ttr</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editMacroStatus">Status</label>
+            <select id="editMacroStatus" name="editMacroStatus" required>
+              <option value="" disabled>Unselected</option>
+              <option value="Verified">Verified</option>
+              <option value="Impossible">Impossible</option>
+              <option value="Unverified">Unverified</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="editGdVersion">GD Version</label>
+            <input type="text" id="editGdVersion" name="editGdVersion" required />
+          </div>
+          <div class="field">
+            <label for="editDownloads">Downloads</label>
+            <input type="number" id="editDownloads" name="editDownloads" min="0" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="editImageUrl">Image Link</label>
+          <input type="url" id="editImageUrl" name="editImageUrl" required />
+        </div>
+
+        <div class="field">
+          <label for="editDownloadUrl">Macro Download Link</label>
+          <input type="url" id="editDownloadUrl" name="editDownloadUrl" required />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="editUsesCbf" name="editUsesCbf" />
+          <span>Uses CBF (Click Between Frames)</span>
+        </label>
+
+        <button class="btn btn-primary" type="submit" id="saveEditMacroBtn">Save Changes</button>
+        <div class="feedback" id="editFeedback"></div>
+      </form>
     </div>
   </div>
 
@@ -1058,6 +1160,7 @@
       </div>
       <div class="form-grid">
         <button class="btn btn-primary" type="button" onclick="openPendingListModal()">Pending Macros</button>
+        <button class="btn" type="button" id="toggleEditModeBtn" onclick="toggleEditMode()">Edit Mode</button>
         <button class="btn btn-discord" type="button" onclick="closeModalById('adminOptionsBackdrop'); openDiscordLinkModal();">Edit Discord Link</button>
       </div>
     </div>
@@ -1147,6 +1250,12 @@
       rejected: "<:rejected:1583509476713963541>"
     };
 
+    const MACRO_STATUS_EMOJIS = {
+      impossible: "<:impossible:1584787035565064314>",
+      unverified: "<:unverified:1584786988987449466>",
+      verified: "<:verified:1584786886021349417>"
+    };
+
     const ADMIN_PASSWORD_EXACT = "6767XDXD";
     const ADMIN_STORAGE_KEY = "edilmw_admin_unlocked_v1";
     const DISCORD_LINK_STORAGE_KEY = "edilmw_discord_url_v1";
@@ -1157,7 +1266,9 @@
     let allMacros = [];
     let pendingMacros = [];
     let selectedPendingMacro = null;
+    let editingMacro = null;
     let pendingDecisionType = null;
+    let editModeEnabled = false;
     let currentSort = "recent";
     let currentFilter = "all";
     let cbfEnabled = false;
@@ -1172,6 +1283,7 @@
     const dbDot = document.getElementById("dbDot");
     const dbStatusText = document.getElementById("dbStatusText");
     const adminMenuBtn = document.getElementById("adminMenuBtn");
+    const toggleEditModeBtn = document.getElementById("toggleEditModeBtn");
     const cbfToggleBtn = document.getElementById("cbfToggleBtn");
     const miniToast = document.getElementById("miniToast");
 
@@ -1224,7 +1336,23 @@
     }
 
     function syncAdminUI() {
-      adminMenuBtn.classList.toggle("visible", isAdmin());
+      const admin = isAdmin();
+      adminMenuBtn.classList.toggle("visible", admin);
+      if (!admin) {
+        editModeEnabled = false;
+      }
+      if (toggleEditModeBtn) {
+        toggleEditModeBtn.textContent = editModeEnabled ? "Exit Edit Mode" : "Edit Mode";
+      }
+    }
+
+    function toggleEditMode() {
+      if (!isAdmin()) return;
+      editModeEnabled = !editModeEnabled;
+      syncAdminUI();
+      closeModalById("adminOptionsBackdrop");
+      renderMacros();
+      showMiniToast(editModeEnabled ? "Edit Mode enabled." : "Exited Edit Mode.", 3000);
     }
 
     function normalizeHttpUrl(value) {
@@ -1252,11 +1380,26 @@
       return String(value || "").trim().replace(/^\.+/, "").toLowerCase();
     }
 
+    function normalizeStatus(value) {
+      const clean = String(value || "").trim().toLowerCase();
+      if (clean === "verified") return "Verified";
+      if (clean === "impossible") return "Impossible";
+      if (clean === "unverified") return "Unverified";
+      return "";
+    }
+
     function formatMacroLine(formatValue) {
       const key = normalizeFormat(formatValue);
       const emoji = FORMAT_EMOJIS[key] || "";
       const ext = `(.${key || "macro"})`;
       return emoji ? `${emoji} ${ext}` : ext;
+    }
+
+    function formatStatusLine(statusValue) {
+      const normalized = normalizeStatus(statusValue);
+      if (!normalized) return "Unselected";
+      const emoji = MACRO_STATUS_EMOJIS[normalized.toLowerCase()] || "";
+      return emoji ? `${emoji} ${normalized}` : normalized;
     }
 
     async function fetchWithFallback(path, options = {}) {
@@ -1298,6 +1441,7 @@
         creator: value.creator || "Unknown Creator",
         macroCreator: value.macroCreator || value.uploader || "Unknown",
         bot: value.bot || "Macro",
+        status: normalizeStatus(value.status) || "Unverified",
         version: value.version || "2.2",
         cbf: Boolean(value.cbf),
         uploader: value.uploader || "Anonymous",
@@ -1446,6 +1590,7 @@
       const roleId = WEBHOOK_ROLE_IDS[type];
       const embedImageUrl = normalizeHttpUrl(imageUrlOverride || macro.imageUrl) || DEFAULT_THUMB;
       const macroLine = formatMacroLine(macro.bot);
+      const statusLine = formatStatusLine(macro.status);
 
       return {
         content: roleId ? `<@&${roleId}>` : undefined,
@@ -1458,7 +1603,8 @@
               `**${macro.name}** • Level by **${macro.creator}** • Macro by **${macro.macroCreator}**\n` +
               `ID: \`${macro.levelId}\` • GD \`${macro.version}\` • CBF: \`${macro.cbf ? "Yes" : "No"}\`\n` +
               `Uploaded by: **${macro.uploader}**\n\n` +
-              `Macro:\n${macroLine}\n` +
+              `Macro:\n${macroLine}\n\n` +
+              `Status:\n${statusLine}\n\n` +
               `Download: ${macro.url}`,
             image: { url: embedImageUrl },
             timestamp: new Date().toISOString()
@@ -1595,6 +1741,7 @@
 
     function renderMacros() {
       const query = searchInput.value.trim().toLowerCase();
+      const showEditButtons = isAdmin() && editModeEnabled;
 
       const filtered = sortMacrosList(
         allMacros.filter((m) => {
@@ -1604,6 +1751,7 @@
             m.creator.toLowerCase().includes(query) ||
             m.macroCreator.toLowerCase().includes(query) ||
             m.bot.toLowerCase().includes(query) ||
+            m.status.toLowerCase().includes(query) ||
             m.uploader.toLowerCase().includes(query);
 
           const matchesFormat =
@@ -1618,7 +1766,8 @@
       const sortLabel = currentSort === "popular" ? "Popular" : "Recent";
       const activeFilterLabel = currentFilter === "all" ? "All" : currentFilter;
       const cbfSuffix = cbfEnabled ? " + CBF" : "";
-      countText.textContent = `${filtered.length} ${filtered.length === 1 ? "macro" : "macros"} found (${sortLabel} • ${activeFilterLabel}${cbfSuffix})`;
+      const editSuffix = showEditButtons ? " • Edit Mode" : "";
+      countText.textContent = `${filtered.length} ${filtered.length === 1 ? "macro" : "macros"} found (${sortLabel} • ${activeFilterLabel}${cbfSuffix}${editSuffix})`;
 
       if (allMacros.length === 0) {
         macroGrid.innerHTML = `
@@ -1641,43 +1790,168 @@
         return;
       }
 
-      macroGrid.innerHTML = filtered.map((m) => `
-        <article class="card">
-          <img class="card-thumb" src="${escapeHtml(m.imageUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.src='${DEFAULT_THUMB}'" />
-          <div class="card-body">
-            <div>
-              <div class="card-top">
-                <div>
-                  <h3>${escapeHtml(m.name)}</h3>
-                  <div class="creator">Level by ${escapeHtml(m.creator)} • Macro by ${escapeHtml(m.macroCreator)}</div>
+      macroGrid.innerHTML = filtered.map((m) => {
+        const compositeKey = `${m.dbBaseUrl}::${m.id}`;
+        return `
+          <article class="card">
+            <img class="card-thumb" src="${escapeHtml(m.imageUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.src='${DEFAULT_THUMB}'" />
+            <div class="card-body">
+              <div>
+                <div class="card-top">
+                  <div>
+                    <h3>${escapeHtml(m.name)}</h3>
+                    <div class="creator">Level by ${escapeHtml(m.creator)} • Macro by ${escapeHtml(m.macroCreator)}</div>
+                  </div>
+                  <span class="format-tag">${escapeHtml(m.bot)}</span>
                 </div>
-                <span class="format-tag">${escapeHtml(m.bot)}</span>
+                <div class="meta" style="margin-top: 14px;">
+                  <span>ID: ${escapeHtml(m.levelId)}</span>
+                  <span>${escapeHtml(m.status)}</span>
+                  <span>GD ${escapeHtml(m.version)}</span>
+                  <span>Downloads: ${Number(m.downloads || 0)}</span>
+                  ${m.cbf ? `<span style="color:#ffffff;border-color:#4b5563;">CBF</span>` : ""}
+                </div>
               </div>
-              <div class="meta" style="margin-top: 14px;">
-                <span>ID: ${escapeHtml(m.levelId)}</span>
-                <span>GD ${escapeHtml(m.version)}</span>
-                <span>Downloads: ${Number(m.downloads || 0)}</span>
-                ${m.cbf ? `<span style="color:#ffffff;border-color:#4b5563;">CBF</span>` : ""}
+              <div class="card-footer">
+                <span class="uploader">Uploaded by ${escapeHtml(m.uploader)}</span>
+                <div class="card-actions">
+                  ${
+                    m.url
+                      ? `<button class="btn btn-primary" type="button" onclick="triggerMacroDownload('${escapeHtml(compositeKey)}')" style="padding:7px 14px;font-size:13px;">Download</button>`
+                      : `<button class="btn" disabled style="padding:7px 14px;font-size:13px;cursor:not-allowed;">No Link</button>`
+                  }
+                  ${
+                    showEditButtons
+                      ? `<button class="btn" type="button" onclick="openEditMacroModal('${escapeHtml(compositeKey)}')" style="padding:7px 12px;font-size:13px;">Edit</button>`
+                      : ""
+                  }
+                </div>
               </div>
             </div>
-            <div class="card-footer">
-              <span class="uploader">Uploaded by ${escapeHtml(m.uploader)}</span>
-              <div class="card-actions">
-                ${
-                  m.url
-                    ? `<button class="btn btn-primary" type="button" onclick="triggerMacroDownload('${escapeHtml(m.dbBaseUrl)}::${escapeHtml(m.id)}')" style="padding:7px 14px;font-size:13px;">Download</button>`
-                    : `<button class="btn" disabled style="padding:7px 14px;font-size:13px;cursor:not-allowed;">No Link</button>`
-                }
-              </div>
-            </div>
-          </div>
-        </article>
-      `).join("");
+          </article>
+        `;
+      }).join("");
     }
 
     function findPublishedMacro(compositeKey) {
       return allMacros.find((m) => `${m.dbBaseUrl}::${m.id}` === compositeKey) || null;
     }
+
+    function openEditMacroModal(compositeKey) {
+      if (!isAdmin() || !editModeEnabled) return;
+      const macro = findPublishedMacro(compositeKey);
+      if (!macro) return;
+      editingMacro = macro;
+
+      document.getElementById("editLevelName").value = macro.name;
+      document.getElementById("editLevelId").value = macro.levelId;
+      document.getElementById("editCreatorName").value = macro.creator;
+      document.getElementById("editMacroCreatorName").value = macro.macroCreator;
+      document.getElementById("editUploaderName").value = macro.uploader;
+      document.getElementById("editBotName").value = macro.bot;
+      document.getElementById("editMacroStatus").value = normalizeStatus(macro.status) || "Unverified";
+      document.getElementById("editGdVersion").value = macro.version;
+      document.getElementById("editDownloads").value = Number(macro.downloads) || 0;
+      document.getElementById("editImageUrl").value = macro.imageUrl;
+      document.getElementById("editDownloadUrl").value = macro.url;
+      document.getElementById("editUsesCbf").checked = Boolean(macro.cbf);
+      document.getElementById("editFeedback").className = "feedback";
+      document.getElementById("editFeedback").textContent = "";
+      document.getElementById("editMacroBackdrop").classList.add("open");
+    }
+
+    document.getElementById("editMacroForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin() || !editingMacro) return;
+
+      const feedback = document.getElementById("editFeedback");
+      const btn = document.getElementById("saveEditMacroBtn");
+      feedback.className = "feedback";
+      feedback.textContent = "";
+
+      const name = document.getElementById("editLevelName").value.trim();
+      const levelId = document.getElementById("editLevelId").value.trim();
+      const creator = document.getElementById("editCreatorName").value.trim();
+      const macroCreator = document.getElementById("editMacroCreatorName").value.trim();
+      const uploader = document.getElementById("editUploaderName").value.trim();
+      const bot = document.getElementById("editBotName").value.trim();
+      const status = normalizeStatus(document.getElementById("editMacroStatus").value);
+      const version = document.getElementById("editGdVersion").value.trim();
+      const downloads = Math.max(0, Number(document.getElementById("editDownloads").value) || 0);
+      const imageUrl = normalizeHttpUrl(document.getElementById("editImageUrl").value);
+      const url = normalizeHttpUrl(document.getElementById("editDownloadUrl").value);
+      const cbf = document.getElementById("editUsesCbf").checked;
+
+      if (!name || !levelId || !creator || !macroCreator || !uploader || !version) {
+        feedback.className = "feedback err";
+        feedback.textContent = "Please fill out all required fields.";
+        return;
+      }
+
+      if (!bot || !status) {
+        feedback.className = "feedback err";
+        feedback.textContent = "You haven't selected an option for Format or Status.";
+        return;
+      }
+
+      if (!imageUrl || !url) {
+        feedback.className = "feedback err";
+        feedback.textContent = "Please enter valid http/https links for image and download.";
+        return;
+      }
+
+      const updatedPayload = {
+        name,
+        levelId,
+        creator,
+        macroCreator,
+        uploader,
+        bot,
+        status,
+        version,
+        downloads,
+        imageUrl,
+        url,
+        cbf,
+        createdAt: editingMacro.createdAt || Date.now()
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const targetBase = editingMacro.dbBaseUrl || FIREBASE_DB_URLS[0];
+        const res = await fetch(
+          `${targetBase}/macros/${encodeURIComponent(editingMacro.id)}.json`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedPayload)
+          }
+        );
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        Object.assign(editingMacro, updatedPayload);
+        renderMacros();
+
+        feedback.className = "feedback ok";
+        feedback.textContent = "Macro updated in Firebase.";
+        setTimeout(() => {
+          closeModalById("editMacroBackdrop");
+          editingMacro = null;
+        }, 650);
+      } catch (err) {
+        console.error(err);
+        feedback.className = "feedback err";
+        feedback.textContent = "Failed to update macro. Please try again.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      }
+    });
 
     async function incrementMacroPopularity(macro) {
       const nextCount = (Number(macro.downloads) || 0) + 1;
@@ -1719,8 +1993,28 @@
       feedback.className = "feedback";
       feedback.textContent = "";
 
+      const name = document.getElementById("levelName").value.trim();
+      const levelId = document.getElementById("levelId").value.trim();
+      const creator = document.getElementById("creatorName").value.trim();
+      const macroCreator = document.getElementById("macroCreatorName").value.trim();
+      const uploader = document.getElementById("uploaderName").value.trim();
+      const bot = document.getElementById("botName").value.trim();
+      const status = normalizeStatus(document.getElementById("macroStatus").value);
+      const version = document.getElementById("gdVersion").value.trim();
       const imageUrl = normalizeHttpUrl(document.getElementById("imageUrl").value);
       const downloadUrl = normalizeHttpUrl(document.getElementById("downloadUrl").value);
+
+      if (!name || !levelId || !creator || !macroCreator || !uploader || !version) {
+        feedback.className = "feedback err";
+        feedback.textContent = "Please fill out all required fields.";
+        return;
+      }
+
+      if (!bot || !status) {
+        feedback.className = "feedback err";
+        feedback.textContent = "You haven't selected anything in the required dropdown fields (Format / Status).";
+        return;
+      }
 
       if (!imageUrl || !downloadUrl) {
         feedback.className = "feedback err";
@@ -1729,13 +2023,14 @@
       }
 
       const macro = {
-        name: document.getElementById("levelName").value.trim(),
-        levelId: document.getElementById("levelId").value.trim(),
-        creator: document.getElementById("creatorName").value.trim(),
-        macroCreator: document.getElementById("macroCreatorName").value.trim(),
-        bot: document.getElementById("botName").value.trim(),
-        version: document.getElementById("gdVersion").value.trim(),
-        uploader: document.getElementById("uploaderName").value.trim(),
+        name,
+        levelId,
+        creator,
+        macroCreator,
+        bot,
+        status,
+        version,
+        uploader,
         imageUrl,
         url: downloadUrl,
         cbf: document.getElementById("usesCbf").checked,
@@ -1777,6 +2072,7 @@
 
     function openAdminOptionsModal() {
       if (!isAdmin()) return;
+      syncAdminUI();
       document.getElementById("adminOptionsBackdrop").classList.add("open");
     }
 
@@ -1817,7 +2113,7 @@
           <button class="pending-item" type="button" onclick="openPendingDetail('${escapeHtml(m.dbBaseUrl)}::${escapeHtml(m.id)}')">
             <div>
               <strong>${escapeHtml(m.name)}</strong>
-              <small>ID: ${escapeHtml(m.levelId)} • ${escapeHtml(m.bot)} • by ${escapeHtml(m.uploader)}</small>
+              <small>ID: ${escapeHtml(m.levelId)} • ${escapeHtml(m.bot)} • ${escapeHtml(m.status)} • by ${escapeHtml(m.uploader)}</small>
             </div>
             <span>View</span>
           </button>
@@ -1844,6 +2140,7 @@
         <div><strong>Level Creator:</strong> ${escapeHtml(macro.creator)}</div>
         <div><strong>Macro Creator:</strong> ${escapeHtml(macro.macroCreator)}</div>
         <div><strong>Format:</strong> ${escapeHtml(macro.bot)}</div>
+        <div><strong>Status:</strong> ${escapeHtml(macro.status)}</div>
         <div><strong>GD Version:</strong> ${escapeHtml(macro.version)}</div>
         <div><strong>Uploaded By:</strong> ${escapeHtml(macro.uploader)}</div>
         <div><strong>Downloads:</strong> ${Number(macro.downloads || 0)}</div>
@@ -1892,6 +2189,7 @@
               creator: macro.creator,
               macroCreator: macro.macroCreator,
               bot: macro.bot,
+              status: normalizeStatus(macro.status) || "Unverified",
               version: macro.version,
               uploader: macro.uploader,
               imageUrl: macro.imageUrl,
