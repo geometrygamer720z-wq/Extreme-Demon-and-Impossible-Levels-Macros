@@ -1339,6 +1339,11 @@
           body: JSON.stringify(macro)
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        await sendWebhookEmbed("pending", macro).catch((err) => {
+          console.error("Submitted webhook error:", err);
+        });
+
         startSubmitCooldown();
         feedback.className = "feedback ok";
         feedback.textContent = "Macro submitted to pending review.";
