@@ -11,5 +11,5 @@ A Geometry Dash web archive for browsing and downloading GD.levels macros.
 
 ## Status
 
-- Community macro submissions are coming soon
-- Official Discord server is coming soon
+- Community macro submissions
+- Official Discord server
