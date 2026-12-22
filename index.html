@@ -1136,6 +1136,24 @@
     </div>
   </div>
 
+  <!-- Admin Password Change Modal -->
+  <div class="modal-backdrop" id="adminPassBackdrop" onclick="closeBackdrop(event, 'adminPassBackdrop')">
+    <div class="modal center">
+      <div class="modal-header">
+        <h3>Edit Admin Password</h3>
+        <button class="close-btn" type="button" onclick="closeModalById('adminPassBackdrop')" aria-label="Close">&times;</button>
+      </div>
+      <form class="form-grid" id="adminPassForm">
+        <div class="field">
+          <label for="newAdminPasswordInput">New Password</label>
+          <input type="password" id="newAdminPasswordInput" required autocomplete="off" placeholder="Enter new password" />
+        </div>
+        <button class="btn btn-primary" type="submit" id="saveAdminPassBtn">Save Password</button>
+        <div class="feedback" id="adminPassFeedback"></div>
+      </form>
+    </div>
+  </div>
+
   <!-- Admin Password Modal -->
   <div class="modal-backdrop" id="adminAuthBackdrop" onclick="closeBackdrop(event, 'adminAuthBackdrop')">
     <div class="modal center">
@@ -1164,6 +1182,7 @@
       <div class="form-grid">
         <button class="btn btn-primary" type="button" onclick="openPendingListModal()">Pending Macros</button>
         <button class="btn" type="button" id="toggleEditModeBtn" onclick="toggleEditMode()">Edit Mode</button>
+        <button class="btn" type="button" onclick="closeModalById('adminOptionsBackdrop'); openEditAdminPasswordModal();">Edit Admin Password</button>
         <button class="btn btn-discord" type="button" onclick="closeModalById('adminOptionsBackdrop'); openDiscordLinkModal();">Edit Discord Link</button>
       </div>
     </div>
@@ -1260,7 +1279,6 @@
       verified: "<:verified:1584786886021349417>"
     };
 
-    const ADMIN_PASSWORD_EXACT = "6767XDXD";
     const ADMIN_STORAGE_KEY = "edilmw_admin_unlocked_v1";
     const DISCORD_LINK_STORAGE_KEY = "edilmw_discord_url_v1";
     const SUBMIT_COOLDOWN_KEY = "edilmw_submit_cooldown_until_v1";
@@ -1358,6 +1376,80 @@
       renderMacros();
       showMiniToast(editModeEnabled ? "Edit Mode enabled." : "Exited Edit Mode.", 3000);
     }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(String(text));
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    async function fetchStoredAdminHash() {
+      for (const baseUrl of FIREBASE_DB_URLS) {
+        try {
+          const res = await fetch(`${baseUrl}/settings/adminPasswordHash.json`);
+          if (!res.ok) continue;
+          const val = await res.json();
+          if (typeof val === "string" && val.trim()) return val.trim();
+        } catch (_) {}
+      }
+      return "";
+    }
+
+    function openEditAdminPasswordModal() {
+      if (!isAdmin()) return;
+      document.getElementById("newAdminPasswordInput").value = "";
+      document.getElementById("adminPassFeedback").textContent = "";
+      document.getElementById("adminPassBackdrop").classList.add("open");
+    }
+
+    document.getElementById("adminPassForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+
+      const newPass = document.getElementById("newAdminPasswordInput").value.trim();
+      const feedback = document.getElementById("adminPassFeedback");
+      const btn = document.getElementById("saveAdminPassBtn");
+
+      if (newPass.length < 4) {
+        feedback.className = "feedback err";
+        feedback.textContent = "Password must be at least 4 characters.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const hash = await sha256Hex(newPass);
+        const results = await Promise.allSettled(
+          FIREBASE_DB_URLS.map(async (baseUrl) => {
+            const res = await fetch(`${baseUrl}/settings/adminPasswordHash.json`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(hash)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          })
+        );
+
+        if (!results.some((r) => r.status === "fulfilled")) {
+          throw new Error("Failed to save password hash");
+        }
+
+        feedback.className = "feedback ok";
+        feedback.textContent = "Admin password updated.";
+        setTimeout(() => closeModalById("adminPassBackdrop"), 700);
+      } catch (err) {
+        console.error(err);
+        feedback.className = "feedback err";
+        feedback.textContent = "Could not update admin password.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Password";
+      }
+    });
 
     function normalizeHttpUrl(value) {
       const trimmed = String(value || "").trim();
@@ -1564,23 +1656,44 @@
       }, 650);
     });
 
-    document.getElementById("adminAuthForm").addEventListener("submit", (e) => {
+    document.getElementById("adminAuthForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const inputVal = document.getElementById("adminPasswordInput").value;
       const feedback = document.getElementById("adminAuthFeedback");
+      const submitBtn = e.target.querySelector('button[type="submit"]');
 
-      if (inputVal === ADMIN_PASSWORD_EXACT) {
-        localStorage.setItem(ADMIN_STORAGE_KEY, "true");
-        syncAdminUI();
-        feedback.className = "feedback ok";
-        feedback.textContent = "Admin unlocked.";
-        setTimeout(() => {
-          closeModalById("adminAuthBackdrop");
-          openAdminOptionsModal();
-        }, 500);
-      } else {
+      submitBtn.disabled = true;
+      feedback.className = "feedback";
+      feedback.textContent = "Verifying...";
+
+      try {
+        const storedHash = await fetchStoredAdminHash();
+        if (!storedHash) {
+          feedback.className = "feedback err";
+          feedback.textContent = "Admin password is not configured in database yet.";
+          return;
+        }
+
+        const inputHash = await sha256Hex(inputVal);
+        if (inputHash === storedHash) {
+          localStorage.setItem(ADMIN_STORAGE_KEY, "true");
+          syncAdminUI();
+          feedback.className = "feedback ok";
+          feedback.textContent = "Admin unlocked.";
+          setTimeout(() => {
+            closeModalById("adminAuthBackdrop");
+            openAdminOptionsModal();
+          }, 500);
+        } else {
+          feedback.className = "feedback err";
+          feedback.textContent = "Invalid admin password.";
+        }
+      } catch (err) {
+        console.error(err);
         feedback.className = "feedback err";
-        feedback.textContent = "Invalid admin password.";
+        feedback.textContent = "Could not verify password.";
+      } finally {
+        submitBtn.disabled = false;
       }
     });
 
