@@ -350,9 +350,14 @@
             <label for="macroStatus">Status</label>
             <select id="macroStatus" name="macroStatus" required>
               <option value="" selected disabled>Unselected</option>
-              <option value="Verified">Verified</option>
+              <option value="Extreme Demon">Extreme Demon</option>
+              <option value="Insane Demon">Insane Demon</option>
+              <option value="Hard Demon">Hard Demon</option>
+              <option value="Medium Demon">Medium Demon</option>
+              <option value="Easy Demon">Easy Demon</option>
+              <option value="No Demon">No Demon</option>
+              <option value="Possible">Possible</option>
               <option value="Impossible">Impossible</option>
-              <option value="Unverified">Unverified</option>
             </select>
           </div>
         </div>
@@ -440,9 +445,14 @@
             <label for="editMacroStatus">Status</label>
             <select id="editMacroStatus" name="editMacroStatus" required>
               <option value="" disabled>Unselected</option>
-              <option value="Verified">Verified</option>
+              <option value="Extreme Demon">Extreme Demon</option>
+              <option value="Insane Demon">Insane Demon</option>
+              <option value="Hard Demon">Hard Demon</option>
+              <option value="Medium Demon">Medium Demon</option>
+              <option value="Easy Demon">Easy Demon</option>
+              <option value="No Demon">No Demon</option>
+              <option value="Possible">Possible</option>
               <option value="Impossible">Impossible</option>
-              <option value="Unverified">Unverified</option>
             </select>
           </div>
         </div>
@@ -618,6 +628,12 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
+    const DEFAULT_WEBHOOK_URLS = {
+      pending: "https://discord.com/api/webhooks/1585024976661250150/LL1rlWpFpIdiNajZIWs8d_Gx-dMKTTBqp3dxHnfrF0Cd-Y8q3IoS6Kbr5Y5pPD3_i0mk",
+      accepted: "https://discord.com/api/webhooks/1585025200439693332/t-0x_Fh7dgTQarjECk2ioQiLM8xukDTH5c_AZExMjafJQjnfzU7mj-70HZPuxbCweEaL",
+      rejected: "https://discord.com/api/webhooks/1585025090272235739/rrCa0k-9dAIIMxfEG5ZYVU3TJ_OQG3-zaZcN0vODvg23mqHQiwOVD7ZqZdUUK4DCRI6N"
+    };
+
     const WEBHOOK_ROLE_IDS = {
       pending: "1585015347038261288",
       accepted: "1585014969466884208",
@@ -625,23 +641,28 @@
     };
 
     const FALLBACK_FORMAT_EMOJIS = {
-      slc: "<:emoji_1:1585020228642013377>",
-      cml: "<:emoji_2:1585020270765285487>",
-      ttr: "<:emoji_3:1585020301421318254>",
-      gdr: "<:emoji_3:1585020326331285534>",
-      gdr2: "<:emoji_5:1585020358959042653>"
+      slc: "<:scl:1585020228642013377>",
+      cml: "<:cml:1585020270765285487>",
+      ttr: "<:ttr:1585020301421318254>",
+      gdr: "<:gdr:1585020326331285534>",
+      gdr2: "<:gdr2:1585020358959042653>"
     };
 
     const FALLBACK_STATUS_EMOJIS = {
       pending: "<:emoji_16:1585024577199800360>",
-      accepted: "<:emoji_6:1585020395650687196>",
-      rejected: "<:emoji_7:1585020425992151195>"
+      accepted: "<:accepted:1585020395650687196>",
+      rejected: "<:rejected:1585020425992151195>"
     };
 
     const FALLBACK_MACRO_STATUS_EMOJIS = {
-      impossible: "<:emoji_9:1585020474629562368>",
-      unverified: "<:emoji_10:1585020498688082081>",
-      verified: "<:emoji_14:1585022427442708611>"
+      extreme_demon: "<:extremedemon:1585020452034711562>",
+      insane_demon: "<:insanedemon:1585022365497294890>",
+      hard_demon: "<:harddemon:1585022389874458725>",
+      medium_demon: "<:mediumdemon:1585022404017528872>",
+      easy_demon: "<:easydemon:1585022427442708611>",
+      no_demon: "<:nodemon:1585022465313087610>",
+      possible: "<:possible:1585020498688082081>",
+      impossible: "<:impossible:1585020474629562368>"
     };
 
     const DISCORD_LINK_STORAGE_KEY = "gd_macros_web_discord_url_v1";
@@ -735,6 +756,35 @@
       }
     }
 
+    async function syncDefaultWebhooksToPrimaryDb(token) {
+      const currentWebhooks = adminSettings?.webhooks;
+      const needsSync =
+        !currentWebhooks ||
+        currentWebhooks.pending !== DEFAULT_WEBHOOK_URLS.pending ||
+        currentWebhooks.accepted !== DEFAULT_WEBHOOK_URLS.accepted ||
+        currentWebhooks.rejected !== DEFAULT_WEBHOOK_URLS.rejected;
+
+      if (!needsSync) return;
+
+      const mergedWebhooks = {
+        ...(currentWebhooks && typeof currentWebhooks === "object" ? currentWebhooks : {}),
+        ...DEFAULT_WEBHOOK_URLS
+      };
+
+      const putRes = await fetch(`${PRIMARY_DB_URL}/settings/webhooks.json?auth=${encodeURIComponent(token)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mergedWebhooks)
+      });
+
+      if (putRes.ok) {
+        adminSettings = {
+          ...(adminSettings && typeof adminSettings === "object" ? adminSettings : {}),
+          webhooks: mergedWebhooks
+        };
+      }
+    }
+
     async function loadAdminSettings() {
       if (!isAdmin()) {
         adminSettings = null;
@@ -745,6 +795,7 @@
         const res = await fetch(`${PRIMARY_DB_URL}/settings.json?auth=${encodeURIComponent(token)}`);
         if (!res.ok) return;
         adminSettings = await res.json();
+        await syncDefaultWebhooksToPrimaryDb(token).catch((err) => console.error(err));
         if (typeof adminSettings?.discordUrl === "string" && adminSettings.discordUrl.trim()) {
           discordServerUrl = adminSettings.discordUrl.trim();
           localStorage.setItem(DISCORD_LINK_STORAGE_KEY, discordServerUrl);
@@ -800,9 +851,14 @@
 
     function normalizeStatus(value) {
       const clean = String(value || "").trim().toLowerCase();
-      if (clean === "verified") return "Verified";
+      if (clean === "extreme demon" || clean === "extreme_demon" || clean === "verified") return "Extreme Demon";
+      if (clean === "insane demon" || clean === "insane_demon") return "Insane Demon";
+      if (clean === "hard demon" || clean === "hard_demon") return "Hard Demon";
+      if (clean === "medium demon" || clean === "medium_demon") return "Medium Demon";
+      if (clean === "easy demon" || clean === "easy_demon") return "Easy Demon";
+      if (clean === "no demon" || clean === "no_demon") return "No Demon";
+      if (clean === "possible" || clean === "unverified") return "Possible";
       if (clean === "impossible") return "Impossible";
-      if (clean === "unverified") return "Unverified";
       return "";
     }
 
@@ -828,13 +884,17 @@
     function formatStatusLine(statusValue) {
       const normalized = normalizeStatus(statusValue);
       if (!normalized) return "Unselected";
-      const key = normalized.toLowerCase();
       const map = {
-        impossible: getEmojiTag("impossible", FALLBACK_MACRO_STATUS_EMOJIS.impossible),
-        unverified: getEmojiTag("possible", FALLBACK_MACRO_STATUS_EMOJIS.unverified),
-        verified: getEmojiTag("easy_demon", FALLBACK_MACRO_STATUS_EMOJIS.verified)
+        "Extreme Demon": getEmojiTag("extreme_demon", FALLBACK_MACRO_STATUS_EMOJIS.extreme_demon),
+        "Insane Demon": getEmojiTag("insane_demon", FALLBACK_MACRO_STATUS_EMOJIS.insane_demon),
+        "Hard Demon": getEmojiTag("hard_demon", FALLBACK_MACRO_STATUS_EMOJIS.hard_demon),
+        "Medium Demon": getEmojiTag("medium_demon", FALLBACK_MACRO_STATUS_EMOJIS.medium_demon),
+        "Easy Demon": getEmojiTag("easy_demon", FALLBACK_MACRO_STATUS_EMOJIS.easy_demon),
+        "No Demon": getEmojiTag("no_demon", FALLBACK_MACRO_STATUS_EMOJIS.no_demon),
+        "Possible": getEmojiTag("possible", FALLBACK_MACRO_STATUS_EMOJIS.possible),
+        "Impossible": getEmojiTag("impossible", FALLBACK_MACRO_STATUS_EMOJIS.impossible)
       };
-      const emoji = map[key] || "";
+      const emoji = map[normalized] || "";
       return emoji ? `${emoji} ${normalized}` : normalized;
     }
 
@@ -847,7 +907,7 @@
         creator: value.creator || "Unknown Creator",
         macroCreator: value.macroCreator || value.uploader || "Unknown",
         bot: value.bot || "Macro",
-        status: normalizeStatus(value.status) || "Unverified",
+        status: normalizeStatus(value.status) || "Possible",
         version: value.version || "2.2",
         cbf: Boolean(value.cbf),
         uploader: value.uploader || "Anonymous",
@@ -1004,7 +1064,7 @@
     }
 
     async function sendWebhookEmbed(type, macro) {
-      const url = adminSettings?.webhooks?.[type];
+      const url = adminSettings?.webhooks?.[type] || DEFAULT_WEBHOOK_URLS[type];
       if (!url) return { imageDropped: false };
       const payload = buildWebhookPayload(type, macro, macro.imageUrl);
       const res = await fetch(url, {
@@ -1142,7 +1202,7 @@
       document.getElementById("editMacroCreatorName").value = macro.macroCreator;
       document.getElementById("editUploaderName").value = macro.uploader;
       document.getElementById("editBotName").value = macro.bot;
-      document.getElementById("editMacroStatus").value = normalizeStatus(macro.status) || "Unverified";
+      document.getElementById("editMacroStatus").value = normalizeStatus(macro.status) || "Possible";
       document.getElementById("editGdVersion").value = macro.version;
       document.getElementById("editDownloads").value = Number(macro.downloads) || 0;
       document.getElementById("editImageUrl").value = macro.imageUrl;
@@ -1386,7 +1446,7 @@
               creator: macro.creator,
               macroCreator: macro.macroCreator,
               bot: macro.bot,
-              status: normalizeStatus(macro.status) || "Unverified",
+              status: normalizeStatus(macro.status) || "Possible",
               version: macro.version,
               uploader: macro.uploader,
               imageUrl: macro.imageUrl,
