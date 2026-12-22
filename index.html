@@ -414,7 +414,6 @@
       flex-direction: column;
       justify-content: space-between;
       transition: transform 0.18s ease, border-color 0.18s ease;
-      cursor: pointer;
     }
 
     .card:hover {
@@ -879,7 +878,7 @@
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.3-4.3"></path>
         </svg>
-        <input type="text" id="searchInput" placeholder="Search by level name, ID, creator, or format..." />
+        <input type="text" id="searchInput" placeholder="Search by level name, ID, level creator, macro creator, or format..." />
       </div>
       <div class="filters-wrap">
         <div class="sort-group" id="sortBar" aria-label="Sort macros">
@@ -933,23 +932,6 @@
     <span>Submit Macro</span>
   </button>
 
-  <!-- Published Macro Detail Modal (Idea #6) -->
-  <div class="modal-backdrop" id="macroDetailBackdrop" onclick="closeBackdrop(event, 'macroDetailBackdrop')">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="publishedDetailTitle">Macro Details</h3>
-        <button class="close-btn" type="button" onclick="closeModalById('macroDetailBackdrop')" aria-label="Close">&times;</button>
-      </div>
-      <img class="detail-thumb" id="publishedDetailImage" src="" alt="Level preview" />
-      <div class="detail-rows" id="publishedDetailRows"></div>
-      <div class="detail-actions">
-        <button class="btn" type="button" onclick="copyPublishedLevelId()">Copy Level ID</button>
-        <button class="btn btn-primary" id="publishedDetailDownloadBtn" type="button">Download Macro</button>
-      </div>
-      <div class="feedback" id="publishedDetailFeedback"></div>
-    </div>
-  </div>
-
   <!-- Macro Submission Modal -->
   <div class="modal-backdrop" id="submitModalBackdrop" onclick="closeBackdrop(event, 'submitModalBackdrop')">
     <div class="modal">
@@ -970,8 +952,19 @@
             <input type="text" id="levelId" name="levelId" required placeholder="e.g. 84729104" />
           </div>
           <div class="field">
-            <label for="creatorName">Creator</label>
-            <input type="text" id="creatorName" name="creatorName" required placeholder="e.g. Creator" />
+            <label for="creatorName">Level Creator</label>
+            <input type="text" id="creatorName" name="creatorName" required placeholder="e.g. Level Creator" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="macroCreatorName">Macro Creator</label>
+            <input type="text" id="macroCreatorName" name="macroCreatorName" required placeholder="e.g. Macro Creator" />
+          </div>
+          <div class="field">
+            <label for="uploaderName">Uploaded By</label>
+            <input type="text" id="uploaderName" name="uploaderName" required placeholder="Your username" />
           </div>
         </div>
 
@@ -989,11 +982,6 @@
             <label for="gdVersion">GD Version</label>
             <input type="text" id="gdVersion" name="gdVersion" required placeholder="e.g. 2.2" />
           </div>
-        </div>
-
-        <div class="field">
-          <label for="uploaderName">Uploaded By</label>
-          <input type="text" id="uploaderName" name="uploaderName" required placeholder="Your username" />
         </div>
 
         <div class="field">
@@ -1164,7 +1152,6 @@
     let allMacros = [];
     let pendingMacros = [];
     let selectedPendingMacro = null;
-    let selectedPublishedMacro = null;
     let pendingDecisionType = null;
     let currentSort = "recent";
     let currentFilter = "all";
@@ -1272,6 +1259,7 @@
         name: value.name || "Untitled Level",
         levelId: value.levelId || "N/A",
         creator: value.creator || "Unknown Creator",
+        macroCreator: value.macroCreator || value.uploader || "Unknown",
         bot: value.bot || "Macro",
         version: value.version || "2.2",
         cbf: Boolean(value.cbf),
@@ -1430,9 +1418,9 @@
             title: config.title,
             color: config.color,
             description:
-              `**${macro.name}** by **${macro.creator}**\n` +
+              `**${macro.name}** • Level by **${macro.creator}** • Macro by **${macro.macroCreator}**\n` +
               `ID: \`${macro.levelId}\` • GD \`${macro.version}\` • CBF: \`${macro.cbf ? "Yes" : "No"}\`\n` +
-              `Uploaded by: **${macro.uploader}**\n\n` +
+              `Uploaded by: **${macro.uploader}** • Downloads: \`${Number(macro.downloads || 0)}\`\n\n` +
               `Macro:\n${macroLine}\n` +
               `Download: ${macro.url}`,
             image: { url: embedImageUrl },
@@ -1577,6 +1565,7 @@
             m.name.toLowerCase().includes(query) ||
             String(m.levelId).toLowerCase().includes(query) ||
             m.creator.toLowerCase().includes(query) ||
+            m.macroCreator.toLowerCase().includes(query) ||
             m.bot.toLowerCase().includes(query) ||
             m.uploader.toLowerCase().includes(query);
 
@@ -1616,27 +1605,27 @@
       }
 
       macroGrid.innerHTML = filtered.map((m) => `
-        <article class="card" onclick="openPublishedDetail('${escapeHtml(m.dbBaseUrl)}::${escapeHtml(m.id)}')">
+        <article class="card">
           <img class="card-thumb" src="${escapeHtml(m.imageUrl)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.src='${DEFAULT_THUMB}'" />
           <div class="card-body">
             <div>
               <div class="card-top">
                 <div>
                   <h3>${escapeHtml(m.name)}</h3>
-                  <div class="creator">by ${escapeHtml(m.creator)}</div>
+                  <div class="creator">Level by ${escapeHtml(m.creator)} • Macro by ${escapeHtml(m.macroCreator)}</div>
                 </div>
                 <span class="format-tag">${escapeHtml(m.bot)}</span>
               </div>
               <div class="meta" style="margin-top: 14px;">
                 <span>ID: ${escapeHtml(m.levelId)}</span>
                 <span>GD ${escapeHtml(m.version)}</span>
-                <span>${Number(m.downloads || 0)} pts</span>
+                <span>Downloads: ${Number(m.downloads || 0)}</span>
                 ${m.cbf ? `<span style="color:#ffffff;border-color:#4b5563;">CBF</span>` : ""}
               </div>
             </div>
             <div class="card-footer">
               <span class="uploader">Uploaded by ${escapeHtml(m.uploader)}</span>
-              <div class="card-actions" onclick="event.stopPropagation()">
+              <div class="card-actions">
                 ${
                   m.url
                     ? `<button class="btn btn-primary" type="button" onclick="triggerMacroDownload('${escapeHtml(m.dbBaseUrl)}::${escapeHtml(m.id)}')" style="padding:7px 14px;font-size:13px;">Download</button>`
@@ -1678,50 +1667,6 @@
 
       window.open(macro.url, "_blank", "noopener,noreferrer");
       await incrementMacroPopularity(macro);
-      if (selectedPublishedMacro && `${selectedPublishedMacro.dbBaseUrl}::${selectedPublishedMacro.id}` === compositeKey) {
-        openPublishedDetail(compositeKey);
-      }
-    }
-
-    function openPublishedDetail(compositeKey) {
-      const macro = findPublishedMacro(compositeKey);
-      if (!macro) return;
-      selectedPublishedMacro = macro;
-
-      document.getElementById("publishedDetailTitle").textContent = macro.name;
-      const img = document.getElementById("publishedDetailImage");
-      img.src = macro.imageUrl;
-      img.onerror = () => { img.src = DEFAULT_THUMB; };
-
-      document.getElementById("publishedDetailRows").innerHTML = `
-        <div><strong>ID:</strong> ${escapeHtml(macro.levelId)}</div>
-        <div><strong>Creator:</strong> ${escapeHtml(macro.creator)}</div>
-        <div><strong>Format:</strong> ${escapeHtml(macro.bot)}</div>
-        <div><strong>GD Version:</strong> ${escapeHtml(macro.version)}</div>
-        <div><strong>Uploaded By:</strong> ${escapeHtml(macro.uploader)}</div>
-        <div><strong>Popularity:</strong> ${Number(macro.downloads || 0)} pts</div>
-        <div><strong>CBF:</strong> ${macro.cbf ? "Yes" : "No"}</div>
-        <div><strong>Host:</strong> External Link</div>
-      `;
-
-      const dlBtn = document.getElementById("publishedDetailDownloadBtn");
-      dlBtn.disabled = !macro.url;
-      dlBtn.onclick = () => triggerMacroDownload(`${macro.dbBaseUrl}::${macro.id}`);
-      document.getElementById("publishedDetailFeedback").textContent = "";
-      document.getElementById("macroDetailBackdrop").classList.add("open");
-    }
-
-    async function copyPublishedLevelId() {
-      if (!selectedPublishedMacro) return;
-      const feedback = document.getElementById("publishedDetailFeedback");
-      try {
-        await navigator.clipboard.writeText(String(selectedPublishedMacro.levelId));
-        feedback.className = "feedback ok";
-        feedback.textContent = "Level ID copied.";
-      } catch {
-        feedback.className = "feedback err";
-        feedback.textContent = "Could not copy Level ID.";
-      }
     }
 
     document.getElementById("submitMacroForm").addEventListener("submit", async (e) => {
@@ -1744,6 +1689,7 @@
         name: document.getElementById("levelName").value.trim(),
         levelId: document.getElementById("levelId").value.trim(),
         creator: document.getElementById("creatorName").value.trim(),
+        macroCreator: document.getElementById("macroCreatorName").value.trim(),
         bot: document.getElementById("botName").value.trim(),
         version: document.getElementById("gdVersion").value.trim(),
         uploader: document.getElementById("uploaderName").value.trim(),
@@ -1851,10 +1797,12 @@
 
       document.getElementById("detailRows").innerHTML = `
         <div><strong>ID:</strong> ${escapeHtml(macro.levelId)}</div>
-        <div><strong>Creator:</strong> ${escapeHtml(macro.creator)}</div>
+        <div><strong>Level Creator:</strong> ${escapeHtml(macro.creator)}</div>
+        <div><strong>Macro Creator:</strong> ${escapeHtml(macro.macroCreator)}</div>
         <div><strong>Format:</strong> ${escapeHtml(macro.bot)}</div>
         <div><strong>GD Version:</strong> ${escapeHtml(macro.version)}</div>
         <div><strong>Uploaded By:</strong> ${escapeHtml(macro.uploader)}</div>
+        <div><strong>Downloads:</strong> ${Number(macro.downloads || 0)}</div>
         <div><strong>CBF:</strong> ${macro.cbf ? "Yes" : "No"}</div>
       `;
 
@@ -1898,13 +1846,14 @@
               name: macro.name,
               levelId: macro.levelId,
               creator: macro.creator,
+              macroCreator: macro.macroCreator,
               bot: macro.bot,
               version: macro.version,
               uploader: macro.uploader,
               imageUrl: macro.imageUrl,
               url: macro.url,
               cbf: macro.cbf,
-              downloads: 0,
+              downloads: Number(macro.downloads) || 0,
               createdAt: Date.now()
             })
           });
