@@ -597,12 +597,12 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // Auth + settings/webhooks/admin
+    // Auth + settings/webhooks/admin + macros antiguas
     const ADMIN_UID = "xHwsrBi35PXfFwpGsMdFSr7uSco2";
     const FIREBASE_WEB_API_KEY = "AIzaSyB3Vs1GOQ2tFJo_Q-rVrN31QRfpKlIQGh4";
     const PRIMARY_DB_URL = "https://impossible-levels-macros-default-rtdb.firebaseio.com";
 
-    // Macros (publicadas + pendientes/submitted)
+    // Macros nuevas (publicadas + pendientes/submitted)
     const MACROS_DB_URL = "https://gd-macros-website-default-rtdb.firebaseio.com";
 
     // Descargas (pública)
@@ -1018,15 +1018,26 @@
 
     async function loadMacros() {
       try {
-        const [macrosRes, downloadsRes] = await Promise.all([
-          fetch(`${MACROS_DB_URL}/macros.json`),
+        const [newMacrosRes, legacyMacrosRes, downloadsRes] = await Promise.all([
+          fetch(`${MACROS_DB_URL}/macros.json`).catch(() => null),
+          fetch(`${PRIMARY_DB_URL}/macros.json`).catch(() => null),
           fetch(`${DOWNLOADS_DB_URL}/downloads.json`).catch(() => null)
         ]);
-        if (!macrosRes.ok) throw new Error(`HTTP ${macrosRes.status}`);
-        const macrosData = await macrosRes.json();
+
+        const newData = newMacrosRes && newMacrosRes.ok ? await newMacrosRes.json() : {};
+        const legacyData = legacyMacrosRes && legacyMacrosRes.ok ? await legacyMacrosRes.json() : {};
         const downloadsData = downloadsRes && downloadsRes.ok ? await downloadsRes.json() : {};
 
-        allMacros = mapFirebaseEntries(macrosData, downloadsData || {});
+        if (!newMacrosRes?.ok && !legacyMacrosRes?.ok) {
+          throw new Error("Could not load macros from either database");
+        }
+
+        const mergedRaw = {
+          ...(legacyData && typeof legacyData === "object" ? legacyData : {}),
+          ...(newData && typeof newData === "object" ? newData : {})
+        };
+
+        allMacros = mapFirebaseEntries(mergedRaw, downloadsData || {});
         dbDot.classList.remove("warn");
         dbDot.classList.add("online");
         dbStatusText.textContent = "Online";
