@@ -607,16 +607,12 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // Auth + settings/webhooks/admin + macros antiguas
     const ADMIN_UID = "xHwsrBi35PXfFwpGsMdFSr7uSco2";
     const FIREBASE_WEB_API_KEY = "AIzaSyB3Vs1GOQ2tFJo_Q-rVrN31QRfpKlIQGh4";
     const PRIMARY_DB_URL = "https://impossible-levels-macros-default-rtdb.firebaseio.com";
-
-    // Macros nuevas (publicadas + pendientes/submitted)
     const MACROS_DB_URL = "https://gd-macros-website-default-rtdb.firebaseio.com";
-
-    // Descargas (pública)
     const DOWNLOADS_DB_URL = "https://ilmw-extras-default-rtdb.firebaseio.com";
+    const WEBHOOK_PROXY_URL = "https://gd-apis.vercel.app/api/webhook";
 
     const firebaseConfig = {
       apiKey: FIREBASE_WEB_API_KEY,
@@ -627,12 +623,6 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-
-    const DEFAULT_WEBHOOK_URLS = {
-      pending: "https://discord.com/api/webhooks/1585024976661250150/LL1rlWpFpIdiNajZIWs8d_Gx-dMKTTBqp3dxHnfrF0Cd-Y8q3IoS6Kbr5Y5pPD3_i0mk",
-      accepted: "https://discord.com/api/webhooks/1585025200439693332/t-0x_Fh7dgTQarjECk2ioQiLM8xukDTH5c_AZExMjafJQjnfzU7mj-70HZPuxbCweEaL",
-      rejected: "https://discord.com/api/webhooks/1585025090272235739/rrCa0k-9dAIIMxfEG5ZYVU3TJ_OQG3-zaZcN0vODvg23mqHQiwOVD7ZqZdUUK4DCRI6N"
-    };
 
     const WEBHOOK_ROLE_IDS = {
       pending: "1585015347038261288",
@@ -756,35 +746,6 @@
       }
     }
 
-    async function syncDefaultWebhooksToPrimaryDb(token) {
-      const currentWebhooks = adminSettings?.webhooks;
-      const needsSync =
-        !currentWebhooks ||
-        currentWebhooks.pending !== DEFAULT_WEBHOOK_URLS.pending ||
-        currentWebhooks.accepted !== DEFAULT_WEBHOOK_URLS.accepted ||
-        currentWebhooks.rejected !== DEFAULT_WEBHOOK_URLS.rejected;
-
-      if (!needsSync) return;
-
-      const mergedWebhooks = {
-        ...(currentWebhooks && typeof currentWebhooks === "object" ? currentWebhooks : {}),
-        ...DEFAULT_WEBHOOK_URLS
-      };
-
-      const putRes = await fetch(`${PRIMARY_DB_URL}/settings/webhooks.json?auth=${encodeURIComponent(token)}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mergedWebhooks)
-      });
-
-      if (putRes.ok) {
-        adminSettings = {
-          ...(adminSettings && typeof adminSettings === "object" ? adminSettings : {}),
-          webhooks: mergedWebhooks
-        };
-      }
-    }
-
     async function loadAdminSettings() {
       if (!isAdmin()) {
         adminSettings = null;
@@ -795,7 +756,6 @@
         const res = await fetch(`${PRIMARY_DB_URL}/settings.json?auth=${encodeURIComponent(token)}`);
         if (!res.ok) return;
         adminSettings = await res.json();
-        await syncDefaultWebhooksToPrimaryDb(token).catch((err) => console.error(err));
         if (typeof adminSettings?.discordUrl === "string" && adminSettings.discordUrl.trim()) {
           discordServerUrl = adminSettings.discordUrl.trim();
           localStorage.setItem(DISCORD_LINK_STORAGE_KEY, discordServerUrl);
@@ -1064,15 +1024,13 @@
     }
 
     async function sendWebhookEmbed(type, macro) {
-      const url = adminSettings?.webhooks?.[type] || DEFAULT_WEBHOOK_URLS[type];
-      if (!url) return { imageDropped: false };
       const payload = buildWebhookPayload(type, macro, macro.imageUrl);
-      const res = await fetch(url, {
+      const res = await fetch(WEBHOOK_PROXY_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ type, payload, macro })
       });
-      if (!res.ok) throw new Error(`Webhook HTTP ${res.status}`);
+      if (!res.ok) throw new Error(`Webhook proxy HTTP ${res.status}`);
       return { imageDropped: false };
     }
 
