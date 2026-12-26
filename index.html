@@ -356,6 +356,7 @@
               <option value="Medium Demon">Medium Demon</option>
               <option value="Easy Demon">Easy Demon</option>
               <option value="No Demon">No Demon</option>
+              <option value="Verified but unrated (only extreme diff)">Verified but unrated (only extreme diff)</option>
               <option value="Possible">Possible</option>
               <option value="Impossible">Impossible</option>
             </select>
@@ -451,6 +452,7 @@
               <option value="Medium Demon">Medium Demon</option>
               <option value="Easy Demon">Easy Demon</option>
               <option value="No Demon">No Demon</option>
+              <option value="Verified but unrated (only extreme diff)">Verified but unrated (only extreme diff)</option>
               <option value="Possible">Possible</option>
               <option value="Impossible">Impossible</option>
             </select>
@@ -651,6 +653,7 @@
       medium_demon: "<:mediumdemon:1585022404017528872>",
       easy_demon: "<:easydemon:1585022427442708611>",
       no_demon: "<:nodemon:1585022465313087610>",
+      verified_but_unrated: "<:verifiednotrated:1586532259677212824>",
       possible: "<:possible:1585020498688082081>",
       impossible: "<:impossible:1585020474629562368>"
     };
@@ -817,6 +820,13 @@
       if (clean === "medium demon" || clean === "medium_demon") return "Medium Demon";
       if (clean === "easy demon" || clean === "easy_demon") return "Easy Demon";
       if (clean === "no demon" || clean === "no_demon") return "No Demon";
+      if (
+        clean === "verified but unrated (only extreme diff)" ||
+        clean === "verified_but_unrated" ||
+        clean === "verified but unrated"
+      ) {
+        return "Verified but unrated (only extreme diff)";
+      }
       if (clean === "possible" || clean === "unverified") return "Possible";
       if (clean === "impossible") return "Impossible";
       return "";
@@ -851,6 +861,7 @@
         "Medium Demon": getEmojiTag("medium_demon", FALLBACK_MACRO_STATUS_EMOJIS.medium_demon),
         "Easy Demon": getEmojiTag("easy_demon", FALLBACK_MACRO_STATUS_EMOJIS.easy_demon),
         "No Demon": getEmojiTag("no_demon", FALLBACK_MACRO_STATUS_EMOJIS.no_demon),
+        "Verified but unrated (only extreme diff)": getEmojiTag("verified_but_unrated", FALLBACK_MACRO_STATUS_EMOJIS.verified_but_unrated),
         "Possible": getEmojiTag("possible", FALLBACK_MACRO_STATUS_EMOJIS.possible),
         "Impossible": getEmojiTag("impossible", FALLBACK_MACRO_STATUS_EMOJIS.impossible)
       };
